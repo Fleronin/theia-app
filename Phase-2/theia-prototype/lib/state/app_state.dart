@@ -185,6 +185,12 @@ class AppState extends ChangeNotifier {
     return b;
   }
 
+  /// Caretaker sets which building the managed user is in.
+  void setUserBuilding(String buildingId) {
+    primaryUser.settings.activeBuildingId = buildingId;
+    _changed();
+  }
+
   void renameBuilding(String id, String name) {
     final b = buildingById(id);
     if (b == null) return;
