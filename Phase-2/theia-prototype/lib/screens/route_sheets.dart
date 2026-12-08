@@ -13,14 +13,17 @@ import '../services/voice_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
+Future<T?> _sheet<T>(BuildContext context, Widget child) =>
+    showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(),
       builder: (_) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: child,
       ),
     );
@@ -28,8 +31,13 @@ Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet
 // ------------------------------------------------------------ destination
 
 Future<String?> showDestinationSheet(
-        BuildContext context, Building building, String? hereId) =>
-    _sheet<String>(context, _DestinationSheet(building: building, hereId: hereId));
+  BuildContext context,
+  Building building,
+  String? hereId,
+) => _sheet<String>(
+  context,
+  _DestinationSheet(building: building, hereId: hereId),
+);
 
 class _DestinationSheet extends StatefulWidget {
   const _DestinationSheet({required this.building, required this.hereId});
@@ -48,7 +56,8 @@ class _DestinationSheetState extends State<_DestinationSheet> {
     final rooms = widget.building.rooms.where((r) {
       if (_q.isEmpty) return true;
       final q = _q.toLowerCase();
-      return r.name.toLowerCase().contains(q) || r.aliases.any((a) => a.contains(q));
+      return r.name.toLowerCase().contains(q) ||
+          r.aliases.any((a) => a.contains(q));
     }).toList();
 
     return SizedBox(
@@ -61,7 +70,9 @@ class _DestinationSheetState extends State<_DestinationSheet> {
             child: TextField(
               autofocus: false,
               decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search), hintText: 'Search rooms'),
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search rooms',
+              ),
               onChanged: (v) => setState(() => _q = v),
             ),
           ),
@@ -70,11 +81,14 @@ class _DestinationSheetState extends State<_DestinationSheet> {
             child: ListView(
               children: [
                 for (final floor in widget.building.floors) ...[
-                  if (rooms.any((r) => r.floor == floor)) SectionLabel('Floor $floor'),
+                  if (rooms.any((r) => r.floor == floor))
+                    SectionLabel('Floor $floor'),
                   for (final r in rooms.where((r) => r.floor == floor))
                     ListTile(
                       title: Text(r.name),
-                      subtitle: r.aliases.isEmpty ? null : Text(r.aliases.first),
+                      subtitle: r.aliases.isEmpty
+                          ? null
+                          : Text(r.aliases.first),
                       trailing: r.id == widget.hereId
                           ? const Text('You are here', style: kLabelStyle)
                           : const Icon(Icons.chevron_right),
@@ -185,7 +199,9 @@ class _VoiceSheetState extends State<_VoiceSheet> {
           ? names.first
           : '${names.sublist(0, names.length - 1).join(', ')}, or ${names.last}';
       setState(() => _status = 'Did you mean…');
-      _feedback.say('I heard: $text. Did you mean $spoken? Choose one, or say again.');
+      _feedback.say(
+        'I heard: $text. Did you mean $spoken? Choose one, or say again.',
+      );
     }
   }
 
@@ -197,7 +213,10 @@ class _VoiceSheetState extends State<_VoiceSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel('Where to?', padding: EdgeInsets.fromLTRB(0, 12, 0, 12)),
+          const SectionLabel(
+            'Where to?',
+            padding: EdgeInsets.fromLTRB(0, 12, 0, 12),
+          ),
           Center(
             child: ValueListenableBuilder<bool>(
               valueListenable: _voice.listening,
@@ -213,8 +232,10 @@ class _VoiceSheetState extends State<_VoiceSheet> {
                 child: IconButton(
                   tooltip: 'Listen again',
                   iconSize: 38,
-                  icon: Icon(Icons.mic,
-                      color: on || _listening ? Colors.white : TheiaColors.blue),
+                  icon: Icon(
+                    Icons.mic,
+                    color: on || _listening ? Colors.white : TheiaColors.blue,
+                  ),
                   onPressed: _listen,
                 ),
               ),
@@ -222,17 +243,21 @@ class _VoiceSheetState extends State<_VoiceSheet> {
           ),
           const SizedBox(height: 12),
           if (_heard.isNotEmpty)
-            Text('“$_heard”',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            Text(
+              '“$_heard”',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
           if (_status != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Semantics(
                 liveRegion: true,
-                child: Text(_status!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: TheiaColors.muted)),
+                child: Text(
+                  _status!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: TheiaColors.muted),
+                ),
               ),
             ),
           if (r != null && !r.confident && r.top.isNotEmpty) ...[
@@ -268,7 +293,9 @@ class _VoiceSheetState extends State<_VoiceSheet> {
                 child: TextField(
                   controller: _typed,
                   textInputAction: TextInputAction.go,
-                  decoration: const InputDecoration(hintText: 'e.g. room two oh four'),
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. room two oh four',
+                  ),
                   onSubmitted: (v) {
                     setState(() => _heard = v);
                     _interpret(v);
@@ -313,12 +340,17 @@ class _RouteOptionsSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionLabel('Routes to ${nav.destination?.name ?? ''}',
-              padding: const EdgeInsets.fromLTRB(0, 16, 0, 10)),
+          SectionLabel(
+            'Routes to ${nav.destination?.name ?? ''}',
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 10),
+          ),
           if (nav.notice != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(nav.notice!, style: const TextStyle(color: TheiaColors.hazard)),
+              child: Text(
+                nav.notice!,
+                style: const TextStyle(color: TheiaColors.hazard),
+              ),
             ),
           for (var i = 0; i < nav.options.length; i++)
             _RouteCard(
@@ -327,15 +359,20 @@ class _RouteOptionsSheet extends StatelessWidget {
               selected: i == nav.selected,
               onTap: () => nav.selectRoute(i),
             ),
-          SectionLabel('Hazards on this route',
-              padding: const EdgeInsets.fromLTRB(0, 14, 0, 6)),
+          SectionLabel(
+            'Hazards on this route',
+            padding: const EdgeInsets.fromLTRB(0, 14, 0, 6),
+          ),
           if (route.hazards.isEmpty)
             const Text('No known hazards.')
           else
             for (final h in route.hazards)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.warning_amber_rounded, color: TheiaColors.hazard),
+                leading: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: TheiaColors.hazard,
+                ),
                 title: Text(h.description),
                 subtitle: Text('Near ${b.node(h.nodeId)?.name ?? '?'}'),
               ),
@@ -370,10 +407,14 @@ class _RouteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final floors = route.nodeIds.map((id) => building.node(id)!.floor).toSet().toList()..sort();
+    final floors =
+        route.nodeIds.map((id) => building.node(id)!.floor).toSet().toList()
+          ..sort();
     final tags = <String>[
       '${route.length.round()} m',
-      floors.length > 1 ? 'Floors ${floors.join(' → ')}' : 'Floor ${floors.first}',
+      floors.length > 1
+          ? 'Floors ${floors.join(' → ')}'
+          : 'Floor ${floors.first}',
       if (route.usesStairs) 'Uses stairs',
       if (route.usesNarrow) 'Narrow passage',
       if (route.hazards.isNotEmpty)
@@ -390,8 +431,9 @@ class _RouteCard extends StatelessWidget {
           color: selected ? TheiaColors.blueSoft : Colors.white,
           shape: RoundedRectangleBorder(
             side: BorderSide(
-                color: selected ? TheiaColors.blue : TheiaColors.border,
-                width: selected ? 2 : 1),
+              color: selected ? TheiaColors.blue : TheiaColors.border,
+              width: selected ? 2 : 1,
+            ),
           ),
           child: InkWell(
             onTap: onTap,
@@ -400,7 +442,9 @@ class _RouteCard extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    route.kind == RouteKind.accessible ? Icons.accessible : Icons.alt_route,
+                    route.kind == RouteKind.accessible
+                        ? Icons.accessible
+                        : Icons.alt_route,
                     color: selected ? TheiaColors.blue : TheiaColors.ink,
                   ),
                   const SizedBox(width: 12),
@@ -408,15 +452,26 @@ class _RouteCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(route.kind.label,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                        Text(
+                          route.kind.label,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text(tags.join(' · '),
-                            style: const TextStyle(color: TheiaColors.muted, fontSize: 13)),
+                        Text(
+                          tags.join(' · '),
+                          style: const TextStyle(
+                            color: TheiaColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  if (selected) const Icon(Icons.check_circle, color: TheiaColors.blue),
+                  if (selected)
+                    const Icon(Icons.check_circle, color: TheiaColors.blue),
                 ],
               ),
             ),

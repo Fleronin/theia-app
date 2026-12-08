@@ -13,8 +13,9 @@ Future<void> showPendingChangesDialog(BuildContext context) async {
   final n = app.pendingForCurrent.length;
   if (n == 0) return;
   context.read<FeedbackService>().say(
-      'Your caretaker suggested $n change${n == 1 ? '' : 's'} to your settings. '
-      'Please approve or decline ${n == 1 ? 'it' : 'each one'}.');
+    'Your caretaker suggested $n change${n == 1 ? '' : 's'} to your settings. '
+    'Please approve or decline ${n == 1 ? 'it' : 'each one'}.',
+  );
   await showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -26,13 +27,13 @@ class _PendingDialog extends StatelessWidget {
   const _PendingDialog();
 
   IconData _icon(ChangeKind k) => switch (k) {
-        ChangeKind.addContact => Icons.person_add_alt,
-        ChangeKind.editContact => Icons.edit,
-        ChangeKind.removeContact => Icons.person_remove_outlined,
-        ChangeKind.buttonSize => Icons.format_size,
-        ChangeKind.vibration => Icons.vibration,
-        ChangeKind.speechRate => Icons.record_voice_over_outlined,
-      };
+    ChangeKind.addContact => Icons.person_add_alt,
+    ChangeKind.editContact => Icons.edit,
+    ChangeKind.removeContact => Icons.person_remove_outlined,
+    ChangeKind.buttonSize => Icons.format_size,
+    ChangeKind.vibration => Icons.vibration,
+    ChangeKind.speechRate => Icons.record_voice_over_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +52,18 @@ class _PendingDialog extends StatelessWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Text('Changes are only applied if you approve them.',
-                style: TextStyle(color: TheiaColors.muted)),
+            const Text(
+              'Changes are only applied if you approve them.',
+              style: TextStyle(color: TheiaColors.muted),
+            ),
             const SizedBox(height: 8),
             for (final p in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(border: Border.all(color: TheiaColors.border)),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: TheiaColors.border),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
                     child: Column(
@@ -69,19 +74,27 @@ class _PendingDialog extends StatelessWidget {
                             Icon(_icon(p.kind), size: 20),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(p.description,
-                                  style: const TextStyle(fontWeight: FontWeight.w600)),
+                              child: Text(
+                                p.description,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Text('FROM ${p.fromUser.toUpperCase()}', style: kLabelStyle),
+                        Text(
+                          'FROM ${p.fromUser.toUpperCase()}',
+                          style: kLabelStyle,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(
-                                  foregroundColor: TheiaColors.closure),
+                                foregroundColor: TheiaColors.closure,
+                              ),
                               onPressed: () => decide(p.id, false),
                               child: const Text('Decline'),
                             ),

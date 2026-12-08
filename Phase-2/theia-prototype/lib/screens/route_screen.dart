@@ -28,15 +28,15 @@ class _RouteScreenState extends State<RouteScreen> {
   NavSession get _nav => context.read<NavSession>();
 
   IconData _cueIcon(CueType c) => switch (c) {
-        CueType.left => Icons.turn_left,
-        CueType.right => Icons.turn_right,
-        CueType.floorChange => Icons.elevator_outlined,
-        CueType.hazard => Icons.warning_amber_rounded,
-        CueType.arrived => Icons.flag,
-        CueType.alert => Icons.emergency,
-        CueType.start => Icons.directions_walk,
-        CueType.straight => Icons.straight,
-      };
+    CueType.left => Icons.turn_left,
+    CueType.right => Icons.turn_right,
+    CueType.floorChange => Icons.elevator_outlined,
+    CueType.hazard => Icons.warning_amber_rounded,
+    CueType.arrived => Icons.flag,
+    CueType.alert => Icons.emergency,
+    CueType.start => Icons.directions_walk,
+    CueType.straight => Icons.straight,
+  };
 
   // ------------------------------------------------------------- actions
 
@@ -67,14 +67,20 @@ class _RouteScreenState extends State<RouteScreen> {
       case NavState.arrived:
         final loc = context.read<LocationService>();
         final id = await showDestinationSheet(
-            context, context.read<AppState>().activeBuilding, loc.detectedNodeId);
+          context,
+          context.read<AppState>().activeBuilding,
+          loc.detectedNodeId,
+        );
         if (id != null && mounted) await _planAndStart(id);
     }
   }
 
   Future<void> _onMic() async {
     if (_nav.state == NavState.navigating) _nav.cancel();
-    final id = await showVoiceSheet(context, context.read<AppState>().activeBuilding);
+    final id = await showVoiceSheet(
+      context,
+      context.read<AppState>().activeBuilding,
+    );
     if (id != null && mounted) await _planAndStart(id);
   }
 
@@ -100,149 +106,187 @@ class _RouteScreenState extends State<RouteScreen> {
     final here = loc.detectedNode;
     final navigating = nav.state == NavState.navigating;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _instructionCard(nav),
-          const SizedBox(height: 8),
-          Semantics(
-            liveRegion: true,
-            child: Row(
-              children: [
-                Icon(loc.signalLost ? Icons.bluetooth_disabled : Icons.bluetooth_searching,
-                    size: 16, color: TheiaColors.muted),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    here == null
-                        ? 'Searching for room signals…'
-                        : loc.signalLost
-                            ? 'Signal lost · last known: ${here.name}, floor ${here.floor}'
-                            : 'Near ${here.name} · Floor ${here.floor} · ${b.name}',
-                    style: const TextStyle(color: TheiaColors.muted, fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (nav.proximityWarning != null) ...[
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _instructionCard(nav),
             const SizedBox(height: 8),
             Semantics(
               liveRegion: true,
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                color: TheiaColors.hazard,
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text('CAUTION: ${nav.proximityWarning}',
-                          style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.w700)),
+              child: Row(
+                children: [
+                  Icon(
+                    loc.signalLost
+                        ? Icons.bluetooth_disabled
+                        : Icons.bluetooth_searching,
+                    size: 16,
+                    color: TheiaColors.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      here == null
+                          ? 'Searching for room signals…'
+                          : loc.signalLost
+                          ? 'Signal lost · last known: ${here.name}, floor ${here.floor}'
+                          : 'Near ${here.name} · Floor ${here.floor} · ${b.name}',
+                      style: const TextStyle(
+                        color: TheiaColors.muted,
+                        fontSize: 13,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  ),
+                ],
+              ),
+            ),
+            if (nav.proximityWarning != null) ...[
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  color: TheiaColors.hazard,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'CAUTION: ${nav.proximityWarning}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: TheiaColors.border),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: FloorMap(
+                        building: b,
+                        floor: floors.contains(floor) ? floor : floors.first,
+                        routeNodeIds: route?.nodeIds ?? const [],
+                        user: (
+                          x: loc.trueX,
+                          y: loc.trueY,
+                          floor: loc.trueFloor,
+                        ),
+                        destinationId: nav.destinationId,
+                        highlightNodeId: loc.detectedNodeId,
+                        onTapRoom: navigating
+                            ? null
+                            : (n) {
+                                if (n.id != loc.detectedNodeId) {
+                                  _planAndStart(n.id);
+                                }
+                              },
+                        semanticLabel:
+                            'Map of floor $floor. '
+                            '${here == null ? '' : 'You are near ${here.name}. '}'
+                            '${nav.destination == null ? 'Tap a room to choose a destination.' : 'Destination ${nav.destination!.name}.'}',
+                      ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: TheiaColors.border),
+                        ),
+                        child: const Text('MAP', style: kLabelStyle),
+                      ),
+                    ),
+                    if (floors.length > 1)
+                      Positioned(
+                        right: 6,
+                        top: 6,
+                        child: Row(
+                          children: [
+                            for (final f in floors)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: ChoiceChip(
+                                  label: Text('F$f'),
+                                  selected: f == floor,
+                                  showCheckmark: false,
+                                  visualDensity: VisualDensity.compact,
+                                  onSelected: (_) => setState(
+                                    () => _manualFloor = f == loc.trueFloor
+                                        ? null
+                                        : f,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
             ),
-          ],
-          const SizedBox(height: 10),
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(border: Border.all(color: TheiaColors.border)),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: FloorMap(
-                      building: b,
-                      floor: floors.contains(floor) ? floor : floors.first,
-                      routeNodeIds: route?.nodeIds ?? const [],
-                      user: (x: loc.trueX, y: loc.trueY, floor: loc.trueFloor),
-                      destinationId: nav.destinationId,
-                      highlightNodeId: loc.detectedNodeId,
-                      onTapRoom: navigating
-                          ? null
-                          : (n) {
-                              if (n.id != loc.detectedNodeId) _planAndStart(n.id);
-                            },
-                      semanticLabel: 'Map of floor $floor. '
-                          '${here == null ? '' : 'You are near ${here.name}. '}'
-                          '${nav.destination == null ? 'Tap a room to choose a destination.' : 'Destination ${nav.destination!.name}.'}',
+            const SizedBox(height: 8),
+            _demoRow(nav),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _onBeginPressed,
+                    style: navigating
+                        ? FilledButton.styleFrom(
+                            backgroundColor: TheiaColors.ink,
+                          )
+                        : null,
+                    child: Text(navigating ? 'End Route' : 'Begin Route'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: OutlinedButton(
+                    onPressed: _onMic,
+                    style: OutlinedButton.styleFrom(
+                      shape: const CircleBorder(),
+                      padding: EdgeInsets.zero,
+                      side: const BorderSide(color: TheiaColors.ink),
+                      foregroundColor: TheiaColors.ink,
+                      minimumSize: const Size(56, 56),
+                    ),
+                    child: const Icon(
+                      Icons.mic,
+                      semanticLabel: 'Speak a destination',
                     ),
                   ),
-                  Positioned(
-                    left: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: TheiaColors.border),
-                      ),
-                      child: const Text('MAP', style: kLabelStyle),
-                    ),
-                  ),
-                  if (floors.length > 1)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Row(
-                        children: [
-                          for (final f in floors)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: ChoiceChip(
-                                label: Text('F$f'),
-                                selected: f == floor,
-                                showCheckmark: false,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) => setState(
-                                    () => _manualFloor = f == loc.trueFloor ? null : f),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          _demoRow(nav),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: _onBeginPressed,
-                  style: navigating
-                      ? FilledButton.styleFrom(backgroundColor: TheiaColors.ink)
-                      : null,
-                  child: Text(navigating ? 'End Route' : 'Begin Route'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 56,
-                height: 56,
-                child: OutlinedButton(
-                  onPressed: _onMic,
-                  style: OutlinedButton.styleFrom(
-                    shape: const CircleBorder(),
-                    padding: EdgeInsets.zero,
-                    side: const BorderSide(color: TheiaColors.ink),
-                    foregroundColor: TheiaColors.ink,
-                    minimumSize: const Size(56, 56),
-                  ),
-                  child: const Icon(Icons.mic, semanticLabel: 'Speak a destination'),
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -261,14 +305,18 @@ class _RouteScreenState extends State<RouteScreen> {
       case NavState.choosing:
         icon = Icons.flag_outlined;
         title = 'Route to ${nav.destination?.name} ready';
-        subtitle = '${route!.kind.label} · ${route.length.round()} m'
+        subtitle =
+            '${route!.kind.label} · ${route.length.round()} m'
             '${route.hazards.isEmpty ? '' : ' · ${route.hazards.length} hazard(s)'}'
             ' · Press Begin Route';
       case NavState.navigating:
         icon = _cueIcon(nav.currentCue);
         title = nav.currentInstruction ?? 'Starting…';
-        final remaining = (route!.length - nav.progress).clamp(0, double.infinity).round();
-        subtitle = 'Step ${nav.reachedIndex + 1} of ${route.nodeIds.length} · '
+        final remaining = (route!.length - nav.progress)
+            .clamp(0, double.infinity)
+            .round();
+        subtitle =
+            'Step ${nav.reachedIndex + 1} of ${route.nodeIds.length} · '
             '$remaining m remaining';
       case NavState.arrived:
         icon = Icons.flag;
@@ -290,8 +338,13 @@ class _RouteScreenState extends State<RouteScreen> {
                 Icon(icon, color: TheiaColors.blue, size: 26),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(title,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
                 if (nav.state == NavState.navigating)
                   IconButton(
@@ -302,7 +355,10 @@ class _RouteScreenState extends State<RouteScreen> {
               ],
             ),
             const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(color: TheiaColors.muted, fontSize: 13)),
+            Text(
+              subtitle,
+              style: const TextStyle(color: TheiaColors.muted, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -336,7 +392,10 @@ class _RouteScreenState extends State<RouteScreen> {
                   OutlinedButton.icon(
                     style: small,
                     onPressed: nav.toggleAuto,
-                    icon: Icon(nav.autoWalk ? Icons.pause : Icons.directions_walk, size: 18),
+                    icon: Icon(
+                      nav.autoWalk ? Icons.pause : Icons.directions_walk,
+                      size: 18,
+                    ),
                     label: Text(nav.autoWalk ? 'Pause' : 'Auto-walk'),
                   ),
                 ] else
@@ -349,11 +408,15 @@ class _RouteScreenState extends State<RouteScreen> {
                 const SizedBox(width: 6),
                 OutlinedButton.icon(
                   style: small.copyWith(
-                    foregroundColor: const WidgetStatePropertyAll(TheiaColors.closure),
+                    foregroundColor: const WidgetStatePropertyAll(
+                      TheiaColors.closure,
+                    ),
                     side: const WidgetStatePropertyAll(
-                        BorderSide(color: TheiaColors.closure)),
+                      BorderSide(color: TheiaColors.closure),
+                    ),
                   ),
-                  onPressed: () => context.read<EmergencyService>().triggerFall(),
+                  onPressed: () =>
+                      context.read<EmergencyService>().triggerFall(),
                   icon: const Icon(Icons.personal_injury_outlined, size: 18),
                   label: const Text('Simulate fall'),
                 ),

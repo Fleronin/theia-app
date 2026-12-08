@@ -12,15 +12,15 @@ class CueOverlay extends StatelessWidget {
   const CueOverlay({super.key});
 
   IconData _icon(CueType c) => switch (c) {
-        CueType.left => Icons.turn_left,
-        CueType.right => Icons.turn_right,
-        CueType.floorChange => Icons.elevator_outlined,
-        CueType.hazard => Icons.warning_amber_rounded,
-        CueType.arrived => Icons.flag_outlined,
-        CueType.alert => Icons.emergency_outlined,
-        CueType.start => Icons.play_arrow,
-        CueType.straight => Icons.straight,
-      };
+    CueType.left => Icons.turn_left,
+    CueType.right => Icons.turn_right,
+    CueType.floorChange => Icons.elevator_outlined,
+    CueType.hazard => Icons.warning_amber_rounded,
+    CueType.arrived => Icons.flag_outlined,
+    CueType.alert => Icons.emergency_outlined,
+    CueType.start => Icons.play_arrow,
+    CueType.straight => Icons.straight,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,11 @@ class CueOverlay extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: TheiaColors.blue, width: 1.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x22000000), blurRadius: 8, offset: Offset(0, 2)),
+            BoxShadow(
+              color: Color(0x22000000),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
           ],
         ),
         child: Material(
@@ -73,8 +77,14 @@ class CueOverlay extends StatelessWidget {
               const SizedBox(width: 6),
               Icon(_icon(cue.cue), size: 18, color: fg),
               const SizedBox(width: 8),
-              Text('${cue.cue.label} · ${cue.patternName}',
-                  style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 13)),
+              Text(
+                '${cue.cue.label} · ${cue.patternName}',
+                style: TextStyle(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
         ),

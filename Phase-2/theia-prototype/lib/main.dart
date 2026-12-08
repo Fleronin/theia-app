@@ -34,11 +34,11 @@ Future<void> main() async {
   final voice = VoiceService();
   final emergency = EmergencyService(app, feedback, location, nav)
     ..onTriggered = () => navigatorKey.currentState?.push(
-          MaterialPageRoute<void>(
-            fullscreenDialog: true,
-            builder: (_) => const FallAlertScreen(),
-          ),
-        );
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => const FallAlertScreen(),
+      ),
+    );
 
   runApp(
     MultiProvider(
@@ -60,7 +60,9 @@ class TheiaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonSize = context.select<AppState, int>((a) => a.settings.buttonSize);
+    final buttonSize = context.select<AppState, int>(
+      (a) => a.settings.buttonSize,
+    );
     return MaterialApp(
       title: 'THEIA',
       debugShowCheckedModeBanner: false,

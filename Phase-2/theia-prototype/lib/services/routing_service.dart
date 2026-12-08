@@ -13,10 +13,10 @@ enum RouteKind { accessible, shortest, alternate }
 
 extension RouteKindLabel on RouteKind {
   String get label => switch (this) {
-        RouteKind.accessible => 'Accessible route',
-        RouteKind.shortest => 'Shortest route',
-        RouteKind.alternate => 'Alternate route',
-      };
+    RouteKind.accessible => 'Accessible route',
+    RouteKind.shortest => 'Shortest route',
+    RouteKind.alternate => 'Alternate route',
+  };
 }
 
 class NavStep {
@@ -64,12 +64,13 @@ class RoutingService {
     Set<String> bannedEdges = const {},
   }) {
     if (b.node(from) == null || b.node(to) == null) return null;
-    final blocked = b.hazards
-        .where((h) => h.active && h.closure)
-        .map((h) => h.nodeId)
-        .toSet()
-      ..remove(from)
-      ..remove(to);
+    final blocked =
+        b.hazards
+            .where((h) => h.active && h.closure)
+            .map((h) => h.nodeId)
+            .toSet()
+          ..remove(from)
+          ..remove(to);
     final penalised = b.hazards
         .where((h) => h.active && !h.closure)
         .map((h) => h.nodeId)
@@ -124,8 +125,12 @@ class RoutingService {
 
   /// Up to three distinct routes. When [preferAccessible] is set, the
   /// accessible route is listed first (default per WRS FRI2).
-  static List<PlannedRoute> plan(Building b, String from, String to,
-      {bool preferAccessible = true}) {
+  static List<PlannedRoute> plan(
+    Building b,
+    String from,
+    String to, {
+    bool preferAccessible = true,
+  }) {
     if (from == to) return [];
     final results = <PlannedRoute>[];
     final seen = <String>{};
@@ -136,8 +141,13 @@ class RoutingService {
       results.add(build(b, path, kind));
     }
 
-    final accessible =
-        shortestPath(b, from, to, avoidStairs: true, avoidNarrow: true);
+    final accessible = shortestPath(
+      b,
+      from,
+      to,
+      avoidStairs: true,
+      avoidNarrow: true,
+    );
     final shortest = shortestPath(b, from, to);
     if (preferAccessible) {
       add(accessible, RouteKind.accessible);
@@ -154,10 +164,14 @@ class RoutingService {
       final restrict = preferAccessible && accessible != null;
       final candidates = <List<String>>[];
       for (var i = 0; i < base.length - 1; i++) {
-        final p = shortestPath(b, from, to,
-            avoidStairs: restrict,
-            avoidNarrow: restrict,
-            bannedEdges: {_edgeKey(base[i], base[i + 1])});
+        final p = shortestPath(
+          b,
+          from,
+          to,
+          avoidStairs: restrict,
+          avoidNarrow: restrict,
+          bannedEdges: {_edgeKey(base[i], base[i + 1])},
+        );
         if (p != null && !seen.contains(p.join('>'))) candidates.add(p);
       }
       candidates.sort((x, y) => _len(b, x).compareTo(_len(b, y)));
@@ -208,7 +222,9 @@ class RoutingService {
     for (var i = 0; i < nodes.length; i++) {
       final n = nodes[i];
       if (i == nodes.length - 1) {
-        steps.add(NavStep(i, 'You have arrived at ${n.name}.', CueType.arrived));
+        steps.add(
+          NavStep(i, 'You have arrived at ${n.name}.', CueType.arrived),
+        );
         break;
       }
       final next = nodes[i + 1];
@@ -216,37 +232,60 @@ class RoutingService {
       if (outEdge.vertical) {
         final how = outEdge.elevator ? 'Take the elevator' : 'Take the stairs';
         final dir = next.floor > n.floor ? 'up' : 'down';
-        steps.add(NavStep(
-            i, '$how $dir to floor ${next.floor}.', CueType.floorChange));
+        steps.add(
+          NavStep(i, '$how $dir to floor ${next.floor}.', CueType.floorChange),
+        );
         continue;
       }
       if (i == 0) {
-        steps.add(NavStep(
+        steps.add(
+          NavStep(
             i,
             'Starting at ${n.name}. Walk ${meters(i)} toward ${next.name}.',
-            CueType.start));
+            CueType.start,
+          ),
+        );
         continue;
       }
       final prev = nodes[i - 1];
       if (b.edgeBetween(prev.id, n.id)!.vertical) {
-        steps.add(NavStep(
+        steps.add(
+          NavStep(
             i,
             'You are on floor ${n.floor}. Exit and walk ${meters(i)} toward ${next.name}.',
-            CueType.straight));
+            CueType.straight,
+          ),
+        );
         continue;
       }
-      final target =
-          next.type == NodeType.hall ? 'toward ${next.name}' : 'to ${next.name}';
+      final target = next.type == NodeType.hall
+          ? 'toward ${next.name}'
+          : 'to ${next.name}';
       switch (_turn(prev, n, next)) {
         case CueType.left:
-          steps.add(NavStep(
-              i, 'Turn left and walk ${meters(i)} $target.', CueType.left));
+          steps.add(
+            NavStep(
+              i,
+              'Turn left and walk ${meters(i)} $target.',
+              CueType.left,
+            ),
+          );
         case CueType.right:
-          steps.add(NavStep(
-              i, 'Turn right and walk ${meters(i)} $target.', CueType.right));
+          steps.add(
+            NavStep(
+              i,
+              'Turn right and walk ${meters(i)} $target.',
+              CueType.right,
+            ),
+          );
         default:
-          steps.add(NavStep(
-              i, 'Continue straight ${meters(i)} $target.', CueType.straight));
+          steps.add(
+            NavStep(
+              i,
+              'Continue straight ${meters(i)} $target.',
+              CueType.straight,
+            ),
+          );
       }
     }
     return steps;

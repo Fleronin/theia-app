@@ -52,10 +52,17 @@ class ProfileButton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(u?.displayName ?? '',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, color: TheiaColors.ink)),
-              Text(u?.role == Role.caretaker ? 'CARETAKER' : 'USER', style: kLabelStyle),
+              Text(
+                u?.displayName ?? '',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: TheiaColors.ink,
+                ),
+              ),
+              Text(
+                u?.role == Role.caretaker ? 'CARETAKER' : 'USER',
+                style: kLabelStyle,
+              ),
             ],
           ),
         ),
@@ -87,7 +94,10 @@ class SectionLabel extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(header: true, child: Text(text.toUpperCase(), style: kLabelStyle)),
+            child: Semantics(
+              header: true,
+              child: Text(text.toUpperCase(), style: kLabelStyle),
+            ),
           ),
           ?trailing,
         ],
@@ -175,9 +185,11 @@ class ArrowSelector extends StatelessWidget {
             child: Semantics(
               liveRegion: true,
               label: '$label: ${values[i]}',
-              child: Text(values[i],
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(
+                values[i],
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           IconButton(
@@ -192,24 +204,39 @@ class ArrowSelector extends StatelessWidget {
   }
 }
 
-Future<bool> confirmDialog(BuildContext context, String title, String message,
-    {String confirm = 'Delete'}) async {
+Future<bool> confirmDialog(
+  BuildContext context,
+  String title,
+  String message, {
+  String confirm = 'Delete',
+}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(confirm)),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirm),
+        ),
       ],
     ),
   );
   return r ?? false;
 }
 
-Future<String?> textPrompt(BuildContext context, String title,
-    {String initial = '', String hint = '', String confirm = 'Save'}) {
+Future<String?> textPrompt(
+  BuildContext context,
+  String title, {
+  String initial = '',
+  String hint = '',
+  String confirm = 'Save',
+}) {
   final ctrl = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
@@ -222,9 +249,14 @@ Future<String?> textPrompt(BuildContext context, String title,
         onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
         TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(confirm)),
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+          child: Text(confirm),
+        ),
       ],
     ),
   );

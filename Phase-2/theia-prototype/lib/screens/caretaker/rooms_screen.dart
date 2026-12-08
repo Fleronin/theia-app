@@ -23,9 +23,16 @@ class RoomsScreen extends StatelessWidget {
             child: ExpansionTile(
               key: PageStorageKey(b.id),
               initiallyExpanded: b == app.buildings.first,
-              title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              shape: const Border(bottom: BorderSide(color: TheiaColors.divider)),
-              collapsedShape: const Border(bottom: BorderSide(color: TheiaColors.divider)),
+              title: Text(
+                b.name,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              shape: const Border(
+                bottom: BorderSide(color: TheiaColors.divider),
+              ),
+              collapsedShape: const Border(
+                bottom: BorderSide(color: TheiaColors.divider),
+              ),
               children: [
                 for (final r in b.rooms) ...[
                   ListTile(
@@ -34,7 +41,10 @@ class RoomsScreen extends StatelessWidget {
                     subtitle: Text(
                       'Floor ${r.floor} · off ${_hallOf(b, r)?.name ?? 'no hallway'}'
                       '${r.aliases.isEmpty ? '' : '\n“${r.aliases.join('”, “')}”'}',
-                      style: const TextStyle(color: TheiaColors.muted, fontSize: 12),
+                      style: const TextStyle(
+                        color: TheiaColors.muted,
+                        fontSize: 12,
+                      ),
                     ),
                     isThreeLine: r.aliases.isNotEmpty,
                     trailing: Row(
@@ -44,8 +54,11 @@ class RoomsScreen extends StatelessWidget {
                           tooltip: 'Delete ${r.name}',
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () async {
-                            if (await confirmDialog(context, 'Delete room',
-                                'Delete ${r.name} from ${b.name}?')) {
+                            if (await confirmDialog(
+                              context,
+                              'Delete room',
+                              'Delete ${r.name} from ${b.name}?',
+                            )) {
                               app.deleteRoom(b.id, r.id);
                             }
                           },
@@ -80,7 +93,11 @@ class RoomsScreen extends StatelessWidget {
   Future<void> _edit(BuildContext context, Building b, MapNode? room) async {
     final app = context.read<AppState>();
     final halls = b.nodes.where((n) => n.type == NodeType.hall).toList()
-      ..sort((x, y) => x.floor != y.floor ? x.floor.compareTo(y.floor) : x.name.compareTo(y.name));
+      ..sort(
+        (x, y) => x.floor != y.floor
+            ? x.floor.compareTo(y.floor)
+            : x.name.compareTo(y.name),
+      );
     if (halls.isEmpty) {
       showSnack(context, 'This building has no hallways to connect a room to.');
       return;
@@ -94,7 +111,9 @@ class RoomsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text(room == null ? 'Add room to ${b.name}' : 'Edit ${room.name}'),
+          title: Text(
+            room == null ? 'Add room to ${b.name}' : 'Edit ${room.name}',
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -108,10 +127,15 @@ class RoomsScreen extends StatelessWidget {
                 DropdownButtonFormField<String>(
                   initialValue: hallId,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Opens onto hallway'),
+                  decoration: const InputDecoration(
+                    labelText: 'Opens onto hallway',
+                  ),
                   items: [
                     for (final h in halls)
-                      DropdownMenuItem(value: h.id, child: Text('${h.name} (floor ${h.floor})')),
+                      DropdownMenuItem(
+                        value: h.id,
+                        child: Text('${h.name} (floor ${h.floor})'),
+                      ),
                   ],
                   onChanged: (v) => setState(() => hallId = v ?? hallId),
                 ),
@@ -126,13 +150,19 @@ class RoomsScreen extends StatelessWidget {
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(error!, style: const TextStyle(color: TheiaColors.closure)),
+                    child: Text(
+                      error!,
+                      style: const TextStyle(color: TheiaColors.closure),
+                    ),
                   ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             TextButton(
               onPressed: () {
                 if (name.text.trim().isEmpty) {
@@ -158,10 +188,13 @@ class RoomsScreen extends StatelessWidget {
       app.addRoom(b.id, name.text.trim(), hallId, aliases: aliasList);
     } else {
       final currentHall = _hallOf(b, room)?.id;
-      app.updateRoom(b.id, room.id,
-          name: name.text.trim(),
-          aliases: aliasList,
-          hallId: hallId == currentHall ? null : hallId);
+      app.updateRoom(
+        b.id,
+        room.id,
+        name: name.text.trim(),
+        aliases: aliasList,
+        hallId: hallId == currentHall ? null : hallId,
+      );
     }
   }
 }

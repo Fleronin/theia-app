@@ -51,20 +51,20 @@ class _UserShellState extends State<UserShell> {
   }
 
   String get _title => switch (_section) {
-        UserSection.route => 'Route',
-        UserSection.contacts => 'Contacts',
-        UserSection.medInfo => 'Med info',
-        UserSection.settings => 'Settings',
-        UserSection.communicate => 'Communicate',
-      };
+    UserSection.route => 'Route',
+    UserSection.contacts => 'Contacts',
+    UserSection.medInfo => 'Med info',
+    UserSection.settings => 'Settings',
+    UserSection.communicate => 'Communicate',
+  };
 
   Widget get _body => switch (_section) {
-        UserSection.route => const RouteScreen(),
-        UserSection.contacts => const ContactsScreen(),
-        UserSection.medInfo => const MedInfoScreen(),
-        UserSection.settings => const SettingsScreen(),
-        UserSection.communicate => const CommunicateScreen(),
-      };
+    UserSection.route => const RouteScreen(),
+    UserSection.contacts => const ContactsScreen(),
+    UserSection.medInfo => const MedInfoScreen(),
+    UserSection.settings => const SettingsScreen(),
+    UserSection.communicate => const CommunicateScreen(),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -98,24 +98,26 @@ class _CaretakerShellState extends State<CaretakerShell> {
   void initState() {
     super.initState();
     final location = context.read<LocationService>();
-    WidgetsBinding.instance.addPostFrameCallback((_) => location.resetToEntrance());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => location.resetToEntrance(),
+    );
   }
 
   String get _title => switch (_section) {
-        CaretakerSection.rooms => 'Rooms',
-        CaretakerSection.buildings => 'Buildings',
-        CaretakerSection.beacons => 'Beacons',
-        CaretakerSection.hazards => 'Hazards',
-        CaretakerSection.userUpdates => 'User updates',
-      };
+    CaretakerSection.rooms => 'Rooms',
+    CaretakerSection.buildings => 'Buildings',
+    CaretakerSection.beacons => 'Beacons',
+    CaretakerSection.hazards => 'Hazards',
+    CaretakerSection.userUpdates => 'User updates',
+  };
 
   Widget get _body => switch (_section) {
-        CaretakerSection.rooms => const RoomsScreen(),
-        CaretakerSection.buildings => const BuildingsScreen(),
-        CaretakerSection.beacons => const BeaconsScreen(),
-        CaretakerSection.hazards => const HazardsScreen(),
-        CaretakerSection.userUpdates => const UserUpdatesScreen(),
-      };
+    CaretakerSection.rooms => const RoomsScreen(),
+    CaretakerSection.buildings => const BuildingsScreen(),
+    CaretakerSection.beacons => const BeaconsScreen(),
+    CaretakerSection.hazards => const HazardsScreen(),
+    CaretakerSection.userUpdates => const UserUpdatesScreen(),
+  };
 
   @override
   Widget build(BuildContext context) {

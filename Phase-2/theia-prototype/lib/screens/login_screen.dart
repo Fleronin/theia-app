@@ -38,7 +38,11 @@ class _LoginScreenState extends State<LoginScreen> {
       _busy = true;
       _error = null;
     });
-    final err = await context.read<AppState>().login(_user.text, _pass.text, _role);
+    final err = await context.read<AppState>().login(
+      _user.text,
+      _pass.text,
+      _role,
+    );
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -60,11 +64,16 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Demo accounts'),
-        content: const Text('This prototype has no password reset.\n\n'
-            'User: dana / 1234\n'
-            'Caretaker: caretaker / 1234'),
+        content: const Text(
+          'This prototype has no password reset.\n\n'
+          'User: dana / 1234\n'
+          'Caretaker: caretaker / 1234',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK'),
+          ),
         ],
       ),
     );
@@ -92,15 +101,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: TheiaColors.ink,
                         child: Transform.rotate(
                           angle: 0.6,
-                          child: const Icon(Icons.navigation, color: Colors.white, size: 26),
+                          child: const Icon(
+                            Icons.navigation,
+                            color: Colors.white,
+                            size: 26,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
                     Semantics(
                       header: true,
-                      child: Text(caretaker ? 'CARETAKER LOGIN' : 'LOGIN',
-                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
+                      child: Text(
+                        caretaker ? 'CARETAKER LOGIN' : 'LOGIN',
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -139,8 +157,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 12),
                       Semantics(
                         liveRegion: true,
-                        child: Text(_error!,
-                            style: const TextStyle(color: TheiaColors.closure)),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: TheiaColors.closure),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 24),
@@ -153,7 +173,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2.5, color: Colors.white))
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Text('Enter'),
                       ),
                     ),
@@ -185,7 +208,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           _role = caretaker ? Role.user : Role.caretaker;
                           _error = null;
                         }),
-                        child: Text(caretaker ? 'Sign in as user' : 'Sign in as caretaker'),
+                        child: Text(
+                          caretaker
+                              ? 'Sign in as user'
+                              : 'Sign in as caretaker',
+                        ),
                       ),
                     ),
                   ],

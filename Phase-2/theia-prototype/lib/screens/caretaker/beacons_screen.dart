@@ -31,7 +31,8 @@ class CaretakerBuildingPicker extends StatelessWidget {
           prefixIcon: Icon(Icons.apartment_outlined),
         ),
         items: [
-          for (final b in app.buildings) DropdownMenuItem(value: b.id, child: Text(b.name)),
+          for (final b in app.buildings)
+            DropdownMenuItem(value: b.id, child: Text(b.name)),
         ],
         onChanged: (id) {
           if (id == null) return;
@@ -44,10 +45,19 @@ class CaretakerBuildingPicker extends StatelessWidget {
   }
 }
 
-Future<String?> pickNode(BuildContext context, Building b, String title,
-    {bool roomsOnly = false, String? initial}) {
+Future<String?> pickNode(
+  BuildContext context,
+  Building b,
+  String title, {
+  bool roomsOnly = false,
+  String? initial,
+}) {
   final nodes = b.nodes.where((n) => !roomsOnly || n.isDestination).toList()
-    ..sort((x, y) => x.floor != y.floor ? x.floor.compareTo(y.floor) : x.name.compareTo(y.name));
+    ..sort(
+      (x, y) => x.floor != y.floor
+          ? x.floor.compareTo(y.floor)
+          : x.name.compareTo(y.name),
+    );
   return showDialog<String>(
     context: context,
     builder: (ctx) => SimpleDialog(
@@ -102,7 +112,9 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
     final here = loc.detectedNode;
 
     // Drop results for beacons that were removed or that belong elsewhere.
-    final results = _results?.where((r) => b.beacons.contains(r.beacon)).toList();
+    final results = _results
+        ?.where((r) => b.beacons.contains(r.beacon))
+        .toList();
     final near = results?.where((r) => r.within10Feet).toList() ?? const [];
     final far = results?.where((r) => !r.within10Feet).toList() ?? const [];
 
@@ -113,10 +125,17 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
         ListTile(
           leading: const Icon(Icons.my_location),
           title: const Text('Scan from'),
-          subtitle: Text(here == null ? 'Unknown' : '${here.name} · floor ${here.floor}'),
+          subtitle: Text(
+            here == null ? 'Unknown' : '${here.name} · floor ${here.floor}',
+          ),
           trailing: const Icon(Icons.edit_location_alt_outlined),
           onTap: () async {
-            final id = await pickNode(context, b, 'Scan from', initial: here?.id);
+            final id = await pickNode(
+              context,
+              b,
+              'Scan from',
+              initial: here?.id,
+            );
             if (id == null || !context.mounted) return;
             loc.teleportTo(b.node(id)!);
             setState(() => _results = null);
@@ -130,7 +149,11 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Icon(Icons.bluetooth_searching),
             label: Text(_scanning ? 'Scanning…' : 'Scan for beacons'),
           ),
@@ -152,7 +175,12 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
         AddButton(
           label: 'Add virtual beacon',
           onPressed: () async {
-            final id = await pickNode(context, b, 'Place virtual beacon at', roomsOnly: true);
+            final id = await pickNode(
+              context,
+              b,
+              'Place virtual beacon at',
+              roomsOnly: true,
+            );
             if (id != null) app.addVirtualBeacon(b.id, id);
           },
         ),
@@ -160,7 +188,12 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
     );
   }
 
-  Widget _tile(BuildContext context, Building b, Beacon beacon, BeaconReading? r) {
+  Widget _tile(
+    BuildContext context,
+    Building b,
+    Beacon beacon,
+    BeaconReading? r,
+  ) {
     final node = beacon.nodeId == null ? null : b.node(beacon.nodeId!);
     final registered = node != null;
     return ListTile(
@@ -168,7 +201,10 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
         beacon.virtual ? Icons.cloud_outlined : Icons.bluetooth,
         color: registered ? TheiaColors.blue : TheiaColors.hazard,
       ),
-      title: Text(beacon.id, style: const TextStyle(fontFamily: 'monospace', fontSize: 14)),
+      title: Text(
+        beacon.id,
+        style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
+      ),
       subtitle: Text(
         '${registered ? '${node.name} · floor ${node.floor}' : 'Unregistered'}'
         '${beacon.virtual ? ' · virtual' : ''}'
@@ -193,7 +229,11 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
             SectionLabel(beacon.id),
             ListTile(
               leading: const Icon(Icons.link),
-              title: Text(beacon.nodeId == null ? 'Register to a room' : 'Assign to another room'),
+              title: Text(
+                beacon.nodeId == null
+                    ? 'Register to a room'
+                    : 'Assign to another room',
+              ),
               onTap: () => Navigator.pop(ctx, 'assign'),
             ),
             ListTile(
@@ -219,15 +259,30 @@ class _BeaconsScreenState extends State<BeaconsScreen> {
     if (!context.mounted) return;
     switch (choice) {
       case 'assign':
-        final id = await pickNode(context, b, 'Assign ${beacon.id} to', initial: beacon.nodeId);
+        final id = await pickNode(
+          context,
+          b,
+          'Assign ${beacon.id} to',
+          initial: beacon.nodeId,
+        );
         if (id != null) app.assignBeacon(b.id, beacon.id, id);
       case 'rename':
-        final label = await textPrompt(context, 'Beacon label', initial: beacon.label);
-        if (label != null && label.isNotEmpty) app.renameBeacon(b.id, beacon.id, label);
+        final label = await textPrompt(
+          context,
+          'Beacon label',
+          initial: beacon.label,
+        );
+        if (label != null && label.isNotEmpty) {
+          app.renameBeacon(b.id, beacon.id, label);
+        }
       case 'unregister':
         app.assignBeacon(b.id, beacon.id, null);
       case 'remove':
-        if (await confirmDialog(context, 'Remove beacon', 'Remove ${beacon.id}?')) {
+        if (await confirmDialog(
+          context,
+          'Remove beacon',
+          'Remove ${beacon.id}?',
+        )) {
           app.removeBeacon(b.id, beacon.id);
         }
     }

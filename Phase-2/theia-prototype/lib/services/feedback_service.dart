@@ -96,7 +96,10 @@ class FeedbackService {
   }
 
   /// Play a named pattern; used by Settings "Test" buttons too.
-  Future<void> playPattern(String name, {CueType cue = CueType.straight}) async {
+  Future<void> playPattern(
+    String name, {
+    CueType cue = CueType.straight,
+  }) async {
     final pattern = kVibrationPatterns[name] ?? kVibrationPatterns['1 short']!;
     if (_settings().vibrationOn) {
       try {

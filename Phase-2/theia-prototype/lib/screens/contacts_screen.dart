@@ -27,7 +27,11 @@ class ContactsScreen extends StatelessWidget {
         if (edited != null) app.saveContact(user, edited);
       },
       onDelete: (c) async {
-        if (await confirmDialog(context, 'Delete contact', 'Remove ${c.name}?')) {
+        if (await confirmDialog(
+          context,
+          'Delete contact',
+          'Remove ${c.name}?',
+        )) {
           app.removeContact(user, c.id);
         }
       },
@@ -71,7 +75,8 @@ class ContactsList extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text('No primary contact.'),
           ),
-        for (final c in primary) ContactTile(contact: c, onEdit: () => onEdit(c)),
+        for (final c in primary)
+          ContactTile(contact: c, onEdit: () => onEdit(c)),
         const Divider(indent: 16, endIndent: 16),
         const SectionLabel('Other'),
         if (others.isEmpty)
@@ -80,7 +85,11 @@ class ContactsList extends StatelessWidget {
             child: Text('No other contacts.'),
           ),
         for (final c in others) ...[
-          ContactTile(contact: c, onEdit: () => onEdit(c), onDelete: () => onDelete(c)),
+          ContactTile(
+            contact: c,
+            onEdit: () => onEdit(c),
+            onDelete: () => onDelete(c),
+          ),
           const Divider(indent: 16, endIndent: 16),
         ],
         AddButton(onPressed: onAdd),
@@ -90,7 +99,12 @@ class ContactsList extends StatelessWidget {
 }
 
 class ContactTile extends StatelessWidget {
-  const ContactTile({super.key, required this.contact, required this.onEdit, this.onDelete});
+  const ContactTile({
+    super.key,
+    required this.contact,
+    required this.onEdit,
+    this.onDelete,
+  });
 
   final Contact contact;
   final VoidCallback onEdit;
@@ -105,27 +119,41 @@ class ContactTile extends StatelessWidget {
         children: [
           Expanded(
             child: Semantics(
-              label: '${contact.name}, phone ${contact.phone}, email ${contact.email}',
+              label:
+                  '${contact.name}, phone ${contact.phone}, email ${contact.email}',
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(contact.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text(
+                    contact.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Row(children: [
-                    const Icon(Icons.phone, size: 14),
-                    const SizedBox(width: 6),
-                    Text(contact.phone, style: small),
-                  ]),
+                  Row(
+                    children: [
+                      const Icon(Icons.phone, size: 14),
+                      const SizedBox(width: 6),
+                      Text(contact.phone, style: small),
+                    ],
+                  ),
                   const SizedBox(height: 2),
-                  Row(children: [
-                    const Icon(Icons.mail_outline, size: 14),
-                    const SizedBox(width: 6),
-                    Flexible(
-                        child: Text(contact.email,
-                            style: small, overflow: TextOverflow.ellipsis)),
-                  ]),
+                  Row(
+                    children: [
+                      const Icon(Icons.mail_outline, size: 14),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          contact.email,
+                          style: small,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -148,7 +176,11 @@ class ContactTile extends StatelessWidget {
 }
 
 /// Add/edit dialog. Returns the edited copy, or null if cancelled.
-Future<Contact?> showContactEditor(BuildContext context, Contact? existing, String id) {
+Future<Contact?> showContactEditor(
+  BuildContext context,
+  Contact? existing,
+  String id,
+) {
   final name = TextEditingController(text: existing?.name ?? '');
   final phone = TextEditingController(text: existing?.phone ?? '');
   final email = TextEditingController(text: existing?.email ?? '');
@@ -165,18 +197,21 @@ Future<Contact?> showContactEditor(BuildContext context, Contact? existing, Stri
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                  controller: name,
-                  decoration: const InputDecoration(labelText: 'Name')),
+                controller: name,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
               const SizedBox(height: 10),
               TextField(
-                  controller: phone,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone')),
+                controller: phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone'),
+              ),
               const SizedBox(height: 10),
               TextField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email')),
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Primary contact'),
@@ -184,12 +219,18 @@ Future<Contact?> showContactEditor(BuildContext context, Contact? existing, Stri
                 onChanged: (v) => setState(() => primary = v),
               ),
               if (error != null)
-                Text(error!, style: const TextStyle(color: TheiaColors.closure)),
+                Text(
+                  error!,
+                  style: const TextStyle(color: TheiaColors.closure),
+                ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () {
               if (name.text.trim().isEmpty || phone.text.trim().isEmpty) {

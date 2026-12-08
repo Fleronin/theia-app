@@ -64,7 +64,11 @@ ThemeData buildTheme({int buttonSize = 1}) {
     scaffoldBackgroundColor: Colors.white,
     canvasColor: Colors.white,
     dividerColor: TheiaColors.divider,
-    dividerTheme: const DividerThemeData(color: TheiaColors.divider, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(
+      color: TheiaColors.divider,
+      thickness: 1,
+      space: 1,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
       foregroundColor: TheiaColors.ink,

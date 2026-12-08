@@ -97,11 +97,20 @@ class _CommunicateScreenState extends State<CommunicateScreen> {
           child: SegmentedButton<OutputMode>(
             segments: const [
               ButtonSegment(
-                  value: OutputMode.speech, icon: Icon(Icons.volume_up), label: Text('Speech')),
+                value: OutputMode.speech,
+                icon: Icon(Icons.volume_up),
+                label: Text('Speech'),
+              ),
               ButtonSegment(
-                  value: OutputMode.symbol, icon: Icon(Icons.image_outlined), label: Text('Symbol')),
+                value: OutputMode.symbol,
+                icon: Icon(Icons.image_outlined),
+                label: Text('Symbol'),
+              ),
               ButtonSegment(
-                  value: OutputMode.both, icon: Icon(Icons.layers_outlined), label: Text('Both')),
+                value: OutputMode.both,
+                icon: Icon(Icons.layers_outlined),
+                label: Text('Both'),
+              ),
             ],
             selected: {_mode},
             onSelectionChanged: (s) => setState(() {
@@ -122,10 +131,15 @@ class _CommunicateScreenState extends State<CommunicateScreen> {
                   children: [
                     Icon(_shownIcon, size: 96, color: Colors.white),
                     const SizedBox(height: 12),
-                    Text(_shown!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+                    Text(
+                      _shown!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -155,10 +169,12 @@ class _CommunicateScreenState extends State<CommunicateScreen> {
                     children: [
                       Icon(p.icon, size: 26),
                       const SizedBox(height: 4),
-                      Text(p.text,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: const TextStyle(fontSize: 13)),
+                      Text(
+                        p.text,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -174,7 +190,9 @@ class _CommunicateScreenState extends State<CommunicateScreen> {
                 child: TextField(
                   controller: _ctrl,
                   textInputAction: TextInputAction.send,
-                  decoration: const InputDecoration(hintText: 'Type a sentence'),
+                  decoration: const InputDecoration(
+                    hintText: 'Type a sentence',
+                  ),
                   onSubmitted: (v) => _present(v, _iconFor(v)),
                 ),
               ),

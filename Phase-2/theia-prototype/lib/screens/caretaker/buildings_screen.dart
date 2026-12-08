@@ -54,8 +54,11 @@ class BuildingsScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Building b) async {
     final app = context.read<AppState>();
-    if (!await confirmDialog(context, 'Delete building',
-        'Delete ${b.name} and all of its rooms, beacons and hazards?')) {
+    if (!await confirmDialog(
+      context,
+      'Delete building',
+      'Delete ${b.name} and all of its rooms, beacons and hazards?',
+    )) {
       return;
     }
     if (!app.deleteBuilding(b.id) && context.mounted) {
@@ -85,16 +88,25 @@ class BuildingsScreen extends StatelessWidget {
                 initialValue: source,
                 decoration: const InputDecoration(labelText: 'Plan source'),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('Blank one-floor template')),
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('Blank one-floor template'),
+                  ),
                   for (final b in app.buildings)
-                    DropdownMenuItem(value: b.id, child: Text('Copy of ${b.name}')),
+                    DropdownMenuItem(
+                      value: b.id,
+                      child: Text('Copy of ${b.name}'),
+                    ),
                 ],
                 onChanged: (v) => setState(() => source = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             TextButton(
               onPressed: () {
                 if (name.text.trim().isNotEmpty) Navigator.pop(ctx, true);
@@ -130,15 +142,19 @@ class BuildingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.history),
               title: const Text('Restore previous version'),
-              subtitle: Text(app.hasHistory(b.id)
-                  ? 'Undo the most recent plan change'
-                  : 'No earlier version saved'),
+              subtitle: Text(
+                app.hasHistory(b.id)
+                    ? 'Undo the most recent plan change'
+                    : 'No earlier version saved',
+              ),
               enabled: app.hasHistory(b.id),
               onTap: () => Navigator.pop(ctx, 'restore'),
             ),
             ListTile(
               leading: const Icon(Icons.person_pin_circle_outlined),
-              title: Text('Set as ${app.primaryUser.displayName.split(' ').first}\'s current building'),
+              title: Text(
+                'Set as ${app.primaryUser.displayName.split(' ').first}\'s current building',
+              ),
               onTap: () => Navigator.pop(ctx, 'active'),
             ),
           ],
@@ -148,12 +164,19 @@ class BuildingsScreen extends StatelessWidget {
     if (!context.mounted) return;
     switch (choice) {
       case 'rename':
-        final name = await textPrompt(context, 'Rename building', initial: b.name);
+        final name = await textPrompt(
+          context,
+          'Rename building',
+          initial: b.name,
+        );
         if (name != null && name.isNotEmpty) app.renameBuilding(b.id, name);
       case 'restore':
-        if (await confirmDialog(context, 'Restore previous version',
-            'Replace the current plan of ${b.name} with the previous saved version?',
-            confirm: 'Restore')) {
+        if (await confirmDialog(
+          context,
+          'Restore previous version',
+          'Replace the current plan of ${b.name} with the previous saved version?',
+          confirm: 'Restore',
+        )) {
           app.restorePrevious(b.id);
           if (context.mounted) showSnack(context, 'Previous version restored.');
         }

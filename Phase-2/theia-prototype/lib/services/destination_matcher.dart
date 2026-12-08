@@ -22,16 +22,52 @@ class MatchResult {
 
 class DestinationMatcher {
   static const _fillers = {
-    'take', 'me', 'go', 'the', 'i', 'want', 'need', 'please', 'navigate',
-    'find', 'where', 'is', 'a', 'an', 'get', 'directions', 'route', 'can',
-    'you', 'guide', 'lead', 'would', 'like', 'and', 'of', 'show', 'way',
-    'to', 'for', 'at',
+    'take',
+    'me',
+    'go',
+    'the',
+    'i',
+    'want',
+    'need',
+    'please',
+    'navigate',
+    'find',
+    'where',
+    'is',
+    'a',
+    'an',
+    'get',
+    'directions',
+    'route',
+    'can',
+    'you',
+    'guide',
+    'lead',
+    'would',
+    'like',
+    'and',
+    'of',
+    'show',
+    'way',
+    'to',
+    'for',
+    'at',
   };
 
   static const _digitWords = {
-    'zero': '0', 'oh': '0', 'o': '0', 'one': '1', 'two': '2', 'too': '2',
-    'three': '3', 'four': '4', 'five': '5', 'six': '6', 'seven': '7',
-    'eight': '8', 'nine': '9',
+    'zero': '0',
+    'oh': '0',
+    'o': '0',
+    'one': '1',
+    'two': '2',
+    'too': '2',
+    'three': '3',
+    'four': '4',
+    'five': '5',
+    'six': '6',
+    'seven': '7',
+    'eight': '8',
+    'nine': '9',
   };
 
   /// Lowercase, drop punctuation and filler, turn spoken digits into numbers
@@ -64,7 +100,8 @@ class DestinationMatcher {
         final next = j < tokens.length ? tokens[j] : null;
         final d = next == null
             ? null
-            : (_digitWords[next] ?? (RegExp(r'^\d$').hasMatch(next) ? next : null));
+            : (_digitWords[next] ??
+                  (RegExp(r'^\d$').hasMatch(next) ? next : null));
         if (d != null) {
           digits += '0$d';
           i = j;
@@ -89,7 +126,10 @@ class DestinationMatcher {
       final cur = List<int>.filled(b.length + 1, 0)..[0] = i;
       for (var j = 1; j <= b.length; j++) {
         final cost = a[i - 1] == b[j - 1] ? 0 : 1;
-        cur[j] = math.min(math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost);
+        cur[j] = math.min(
+          math.min(cur[j - 1] + 1, prev[j] + 1),
+          prev[j - 1] + cost,
+        );
       }
       prev = cur;
     }
@@ -127,22 +167,36 @@ class DestinationMatcher {
     final q = normalize(input);
     if (q.isEmpty || rooms.isEmpty) return MatchResult(q, const [], false);
 
-    final queryNumbers = RegExp(r'\d+').allMatches(q).map((m) => m.group(0)!).toSet();
+    final queryNumbers = RegExp(r'\d+')
+        .allMatches(q)
+        .map((m) => m.group(0)!)
+        .toSet();
 
     final scored = <DestinationMatch>[];
     for (final room in rooms) {
       var best = 0.0;
       for (final text in [room.name, ...room.aliases]) {
         final c = normalize(text);
-        best = math.max(best, _similarity(q, c));
-        final roomNumbers = RegExp(r'\d+').allMatches(c).map((m) => m.group(0)!);
-        if (roomNumbers.any(queryNumbers.contains)) best = math.max(best, 0.97);
+        var s = _similarity(q, c);
+        final roomNumbers = RegExp(r'\d+')
+            .allMatches(c)
+            .map((m) => m.group(0)!)
+            .toSet();
+        if (queryNumbers.isNotEmpty && roomNumbers.isNotEmpty) {
+          // A spoken room number is decisive: same number = strong match,
+          // different number = weak match even if the text looks similar.
+          s = roomNumbers.any(queryNumbers.contains)
+              ? math.max(s, 0.97)
+              : math.min(s, 0.6);
+        }
+        best = math.max(best, s);
       }
       scored.add(DestinationMatch(room, best));
     }
     scored.sort((a, b) => b.score.compareTo(a.score));
     final top = scored.take(3).toList();
-    final confident = top.first.score >= 0.85 &&
+    final confident =
+        top.first.score >= 0.85 &&
         (top.length < 2 || top.first.score - top[1].score >= 0.15);
     return MatchResult(q, top, confident);
   }

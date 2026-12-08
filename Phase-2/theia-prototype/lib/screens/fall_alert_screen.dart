@@ -50,13 +50,16 @@ class FallAlertScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Semantics(
             header: true,
-            child: const Text('FALL DETECTED',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: TheiaColors.closure,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2)),
+            child: const Text(
+              'FALL DETECTED',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: TheiaColors.closure,
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -83,8 +86,13 @@ class FallAlertScreen extends StatelessWidget {
                       backgroundColor: TheiaColors.divider,
                     ),
                     Center(
-                      child: Text('${em.remaining}',
-                          style: const TextStyle(fontSize: 84, fontWeight: FontWeight.w900)),
+                      child: Text(
+                        '${em.remaining}',
+                        style: const TextStyle(
+                          fontSize: 84,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -97,7 +105,10 @@ class FallAlertScreen extends StatelessWidget {
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: TheiaColors.ink,
-                textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                textStyle: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               onPressed: () {
                 em.cancel();
@@ -131,10 +142,20 @@ class FallAlertScreen extends StatelessWidget {
             liveRegion: true,
             child: Column(
               children: [
-                const Icon(Icons.emergency_share, size: 56, color: TheiaColors.closure),
+                const Icon(
+                  Icons.emergency_share,
+                  size: 56,
+                  color: TheiaColors.closure,
+                ),
                 const SizedBox(height: 8),
-                const Text('HELP IS ON THE WAY',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                const Text(
+                  'HELP IS ON THE WAY',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.5,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   em.dialerOpened
@@ -190,7 +211,10 @@ class FallAlertScreen extends StatelessWidget {
         children: [
           const Text('Alert cancelled', style: TextStyle(fontSize: 22)),
           const SizedBox(height: 16),
-          FilledButton(onPressed: () => _close(context), child: const Text('Close')),
+          FilledButton(
+            onPressed: () => _close(context),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );

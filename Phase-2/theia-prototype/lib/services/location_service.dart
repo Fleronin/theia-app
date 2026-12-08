@@ -64,7 +64,9 @@ class LocationService extends ChangeNotifier {
         break;
       }
     }
-    start ??= b.rooms.isNotEmpty ? b.rooms.first : (b.nodes.isEmpty ? null : b.nodes.first);
+    start ??= b.rooms.isNotEmpty
+        ? b.rooms.first
+        : (b.nodes.isEmpty ? null : b.nodes.first);
     _history.clear();
     detectedNodeId = null;
     if (start != null) setTruePosition(start.x, start.y, start.floor);
@@ -80,7 +82,10 @@ class LocationService extends ChangeNotifier {
   }
 
   double _rssiAt(MapNode n, double x, double y, int floor) {
-    final d = math.max(0.5, math.sqrt(math.pow(n.x - x, 2) + math.pow(n.y - y, 2)));
+    final d = math.max(
+      0.5,
+      math.sqrt(math.pow(n.x - x, 2) + math.pow(n.y - y, 2)),
+    );
     var rssi = -45 - 20 * math.log(d) / math.ln10;
     if (n.floor != floor) rssi -= _floorPenaltyDb * (n.floor - floor).abs();
     return rssi + (_rand.nextDouble() * 4 - 2); // +-2 dB noise

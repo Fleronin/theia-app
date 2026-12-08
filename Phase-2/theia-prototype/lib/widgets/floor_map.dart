@@ -34,41 +34,43 @@ class FloorMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final size = Size(c.maxWidth, c.maxHeight);
-      final tf = _Transform.fit(building, floor, size);
-      return Semantics(
-        label: semanticLabel,
-        image: true,
-        child: GestureDetector(
-          onTapUp: onTapRoom == null
-              ? null
-              : (d) {
-                  final p = tf.toMap(d.localPosition);
-                  for (final n in building.nodes) {
-                    if (n.floor != floor || n.type == NodeType.hall) continue;
-                    if ((p.dx - n.x).abs() <= _roomW / 2 &&
-                        (p.dy - n.y).abs() <= _roomH / 2) {
-                      if (n.isDestination) onTapRoom!(n);
-                      return;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = Size(c.maxWidth, c.maxHeight);
+        final tf = _Transform.fit(building, floor, size);
+        return Semantics(
+          label: semanticLabel,
+          image: true,
+          child: GestureDetector(
+            onTapUp: onTapRoom == null
+                ? null
+                : (d) {
+                    final p = tf.toMap(d.localPosition);
+                    for (final n in building.nodes) {
+                      if (n.floor != floor || n.type == NodeType.hall) continue;
+                      if ((p.dx - n.x).abs() <= _roomW / 2 &&
+                          (p.dy - n.y).abs() <= _roomH / 2) {
+                        if (n.isDestination) onTapRoom!(n);
+                        return;
+                      }
                     }
-                  }
-                },
-          child: CustomPaint(
-            size: size,
-            painter: _FloorPainter(
-              building: building,
-              floor: floor,
-              tf: tf,
-              route: routeNodeIds,
-              user: user,
-              destinationId: destinationId,
-              highlightNodeId: highlightNodeId,
+                  },
+            child: CustomPaint(
+              size: size,
+              painter: _FloorPainter(
+                building: building,
+                floor: floor,
+                tf: tf,
+                route: routeNodeIds,
+                user: user,
+                destinationId: destinationId,
+                highlightNodeId: highlightNodeId,
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -164,16 +166,20 @@ class _FloorPainter extends CustomPainter {
     for (final n in onFloor.values) {
       if (n.type == NodeType.hall) continue;
       final rect = Rect.fromCenter(
-          center: tf.toPx(n.x, n.y), width: _roomW * s, height: _roomH * s);
+        center: tf.toPx(n.x, n.y),
+        width: _roomW * s,
+        height: _roomH * s,
+      );
       canvas.drawRect(rect, roomFill);
       canvas.drawRect(rect, roomEdge);
       if (n.id == highlightNodeId) {
         canvas.drawRect(
-            rect.deflate(1.5),
-            Paint()
-              ..color = TheiaColors.blue.withValues(alpha: 0.6)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2);
+          rect.deflate(1.5),
+          Paint()
+            ..color = TheiaColors.blue.withValues(alpha: 0.6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
       }
       final label = switch (n.type) {
         NodeType.elevator => 'Elevator',
@@ -181,9 +187,21 @@ class _FloorPainter extends CustomPainter {
         _ => n.name.replaceFirst('Room ', ''),
       };
       if (n.type == NodeType.elevator || n.type == NodeType.stairs) {
-        _icon(canvas, n.type == NodeType.elevator ? Icons.elevator_outlined : Icons.stairs_outlined,
-            rect.center.translate(0, -rect.height * 0.12), math.min(rect.height * 0.45, 18));
-        _text(canvas, label, rect.center.translate(0, rect.height * 0.26), rect.width - 4, 0.75);
+        _icon(
+          canvas,
+          n.type == NodeType.elevator
+              ? Icons.elevator_outlined
+              : Icons.stairs_outlined,
+          rect.center.translate(0, -rect.height * 0.12),
+          math.min(rect.height * 0.45, 18),
+        );
+        _text(
+          canvas,
+          label,
+          rect.center.translate(0, rect.height * 0.26),
+          rect.width - 4,
+          0.75,
+        );
       } else {
         _text(canvas, label, rect.center, rect.width - 4, 1);
       }
@@ -201,13 +219,14 @@ class _FloorPainter extends CustomPainter {
           ..lineTo(pb.dx, pb.dy);
       }
       _dashed(
-          canvas,
-          path,
-          Paint()
-            ..color = TheiaColors.route
-            ..strokeWidth = math.max(3, 0.6 * s)
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.butt);
+        canvas,
+        path,
+        Paint()
+          ..color = TheiaColors.route
+          ..strokeWidth = math.max(3, 0.6 * s)
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.butt,
+      );
     }
 
     // Hazards and closures.
@@ -221,8 +240,16 @@ class _FloorPainter extends CustomPainter {
         final x = Paint()
           ..color = Colors.white
           ..strokeWidth = 2.2;
-        canvas.drawLine(c.translate(-r * .45, -r * .45), c.translate(r * .45, r * .45), x);
-        canvas.drawLine(c.translate(r * .45, -r * .45), c.translate(-r * .45, r * .45), x);
+        canvas.drawLine(
+          c.translate(-r * .45, -r * .45),
+          c.translate(r * .45, r * .45),
+          x,
+        );
+        canvas.drawLine(
+          c.translate(r * .45, -r * .45),
+          c.translate(-r * .45, r * .45),
+          x,
+        );
       } else {
         final tri = Path()
           ..moveTo(c.dx, c.dy - r)
@@ -230,7 +257,15 @@ class _FloorPainter extends CustomPainter {
           ..lineTo(c.dx - r, c.dy + r * .8)
           ..close();
         canvas.drawPath(tri, Paint()..color = TheiaColors.hazard);
-        _text(canvas, '!', c.translate(0, r * .15), r, 1.1, color: Colors.white, bold: true);
+        _text(
+          canvas,
+          '!',
+          c.translate(0, r * .15),
+          r,
+          1.1,
+          color: Colors.white,
+          bold: true,
+        );
       }
     }
 
@@ -239,8 +274,13 @@ class _FloorPainter extends CustomPainter {
     if (dest != null) {
       final side = math.max(12.0, 1.8 * s);
       canvas.drawRect(
-          Rect.fromCenter(center: tf.toPx(dest.x, dest.y), width: side, height: side),
-          Paint()..color = TheiaColors.ink);
+        Rect.fromCenter(
+          center: tf.toPx(dest.x, dest.y),
+          width: side,
+          height: side,
+        ),
+        Paint()..color = TheiaColors.ink,
+      );
     }
 
     // User: blue dot with white ring.
@@ -248,7 +288,11 @@ class _FloorPainter extends CustomPainter {
     if (u != null && u.floor == floor) {
       final c = tf.toPx(u.x, u.y);
       final r = math.max(7.0, 1.1 * s);
-      canvas.drawCircle(c, r * 2.1, Paint()..color = TheiaColors.blue.withValues(alpha: 0.15));
+      canvas.drawCircle(
+        c,
+        r * 2.1,
+        Paint()..color = TheiaColors.blue.withValues(alpha: 0.15),
+      );
       canvas.drawCircle(c, r + 2.5, Paint()..color = Colors.white);
       canvas.drawCircle(c, r, Paint()..color = TheiaColors.blue);
     }
@@ -266,16 +310,25 @@ class _FloorPainter extends CustomPainter {
     }
   }
 
-  void _text(Canvas canvas, String text, Offset center, double maxWidth, double scale,
-      {Color color = TheiaColors.ink, bool bold = false}) {
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset center,
+    double maxWidth,
+    double scale, {
+    Color color = TheiaColors.ink,
+    bool bold = false,
+  }) {
     final fontSize = (tf.scale * 1.35 * scale).clamp(7.0, 12.0);
     final tp = TextPainter(
       text: TextSpan(
-          text: text,
-          style: TextStyle(
-              color: color,
-              fontSize: fontSize,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w500)),
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: fontSize,
+          fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+        ),
+      ),
       textAlign: TextAlign.center,
       textDirection: ui.TextDirection.ltr,
       maxLines: 2,
@@ -289,10 +342,11 @@ class _FloorPainter extends CustomPainter {
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
         style: TextStyle(
-            fontSize: size,
-            fontFamily: icon.fontFamily,
-            package: icon.fontPackage,
-            color: TheiaColors.ink),
+          fontSize: size,
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          color: TheiaColors.ink,
+        ),
       ),
       textDirection: ui.TextDirection.ltr,
     )..layout();

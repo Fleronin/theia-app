@@ -22,7 +22,11 @@ const _userItems = [
   _Item(UserSection.contacts, Icons.contact_page_outlined, 'Contacts'),
   _Item(UserSection.medInfo, Icons.medical_information_outlined, 'Med info'),
   _Item(UserSection.settings, Icons.settings, 'Settings'),
-  _Item(UserSection.communicate, Icons.record_voice_over_outlined, 'Communicate'),
+  _Item(
+    UserSection.communicate,
+    Icons.record_voice_over_outlined,
+    'Communicate',
+  ),
 ];
 
 const _caretakerItems = [
@@ -30,7 +34,11 @@ const _caretakerItems = [
   _Item(CaretakerSection.buildings, Icons.apartment, 'Buildings'),
   _Item(CaretakerSection.beacons, Icons.bluetooth_searching, 'Beacons'),
   _Item(CaretakerSection.hazards, Icons.warning_amber_rounded, 'Hazards'),
-  _Item(CaretakerSection.userUpdates, Icons.manage_accounts_outlined, 'User updates'),
+  _Item(
+    CaretakerSection.userUpdates,
+    Icons.manage_accounts_outlined,
+    'User updates',
+  ),
 ];
 
 class UserDrawer extends StatelessWidget {
@@ -40,23 +48,37 @@ class UserDrawer extends StatelessWidget {
   final ValueChanged<UserSection> onSelect;
 
   @override
-  Widget build(BuildContext context) =>
-      _TheiaDrawer<UserSection>(items: _userItems, selected: selected, onSelect: onSelect);
+  Widget build(BuildContext context) => _TheiaDrawer<UserSection>(
+    items: _userItems,
+    selected: selected,
+    onSelect: onSelect,
+  );
 }
 
 class CaretakerDrawer extends StatelessWidget {
-  const CaretakerDrawer({super.key, required this.selected, required this.onSelect});
+  const CaretakerDrawer({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final CaretakerSection selected;
   final ValueChanged<CaretakerSection> onSelect;
 
   @override
   Widget build(BuildContext context) => _TheiaDrawer<CaretakerSection>(
-      items: _caretakerItems, selected: selected, onSelect: onSelect);
+    items: _caretakerItems,
+    selected: selected,
+    onSelect: onSelect,
+  );
 }
 
 class _TheiaDrawer<T> extends StatelessWidget {
-  const _TheiaDrawer({required this.items, required this.selected, required this.onSelect});
+  const _TheiaDrawer({
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final List<_Item<T>> items;
   final T selected;
@@ -78,10 +100,19 @@ class _TheiaDrawer<T> extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.account_circle, size: 56, color: TheiaColors.muted),
+                  const Icon(
+                    Icons.account_circle,
+                    size: 56,
+                    color: TheiaColors.muted,
+                  ),
                   const SizedBox(height: 10),
-                  Text(u?.displayName ?? '',
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  Text(
+                    u?.displayName ?? '',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(isCaretaker ? 'CARETAKER' : 'USER', style: kLabelStyle),
                 ],
@@ -147,11 +178,14 @@ class _DrawerTile extends StatelessWidget {
               children: [
                 Icon(icon, color: color, size: 22),
                 const SizedBox(width: 18),
-                Text(label,
-                    style: TextStyle(
-                        color: color,
-                        fontSize: 15,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 15,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
               ],
             ),
           ),

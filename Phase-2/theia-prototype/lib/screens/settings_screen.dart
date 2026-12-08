@@ -53,7 +53,8 @@ class SettingsScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: OutlinedButton.icon(
-            onPressed: () => feedback.sayNow('Turn left and walk 10 meters to Room 204.'),
+            onPressed: () =>
+                feedback.sayNow('Turn left and walk 10 meters to Room 204.'),
             icon: const Icon(Icons.volume_up),
             label: const Text('Hear sample'),
           ),
@@ -84,7 +85,9 @@ class SettingsScreen extends StatelessWidget {
         const SectionLabel('Alerts'),
         SwitchListTile(
           title: const Text('Milestone announcements'),
-          subtitle: const Text('Floor changes and "within two rooms" of the destination'),
+          subtitle: const Text(
+            'Floor changes and "within two rooms" of the destination',
+          ),
           value: s.milestoneAlerts,
           onChanged: (v) => app.updateSettings((s) => s.milestoneAlerts = v),
         ),
@@ -121,11 +124,17 @@ class SettingsScreen extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.phone_forwarded),
           title: const Text('Test emergency number'),
-          subtitle: Text('${s.emergencyTestNumber}  ·  dialed instead of 911 in this prototype'),
+          subtitle: Text(
+            '${s.emergencyTestNumber}  ·  dialed instead of 911 in this prototype',
+          ),
           trailing: const Icon(Icons.edit),
           onTap: () async {
-            final v = await textPrompt(context, 'Test emergency number',
-                initial: s.emergencyTestNumber, hint: 'Team member phone number');
+            final v = await textPrompt(
+              context,
+              'Test emergency number',
+              initial: s.emergencyTestNumber,
+              hint: 'Team member phone number',
+            );
             if (v != null && v.isNotEmpty) {
               app.updateSettings((s) => s.emergencyTestNumber = v);
             }
@@ -167,9 +176,12 @@ class SettingsScreen extends StatelessWidget {
               side: const BorderSide(color: TheiaColors.closure),
             ),
             onPressed: () async {
-              if (await confirmDialog(context, 'Reset demo data',
-                  'Restore all buildings, users, contacts and settings to the defaults?',
-                  confirm: 'Reset')) {
+              if (await confirmDialog(
+                context,
+                'Reset demo data',
+                'Restore all buildings, users, contacts and settings to the defaults?',
+                confirm: 'Reset',
+              )) {
                 if (!context.mounted) return;
                 context.read<NavSession>().cancel();
                 await app.resetDemo();
@@ -202,7 +214,11 @@ class AlertLogScreen extends StatelessWidget {
               tooltip: 'Clear log',
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: () async {
-                if (await confirmDialog(context, 'Clear log', 'Delete all log entries?')) {
+                if (await confirmDialog(
+                  context,
+                  'Clear log',
+                  'Delete all log entries?',
+                )) {
                   app.clearAlertLog();
                 }
               },
@@ -227,7 +243,8 @@ class AlertLogTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = entry.time;
-    final stamp = '${t.month}/${t.day} ${t.hour.toString().padLeft(2, '0')}:'
+    final stamp =
+        '${t.month}/${t.day} ${t.hour.toString().padLeft(2, '0')}:'
         '${t.minute.toString().padLeft(2, '0')}';
     final icon = switch (entry.channel) {
       'Phone call' => Icons.phone_in_talk,

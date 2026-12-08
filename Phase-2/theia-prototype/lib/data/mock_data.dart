@@ -6,14 +6,28 @@ const String kDefaultMedInfo =
     'Type 1 diabetes. Carries insulin pen in left bag pocket. '
     'Allergic to penicillin. Low vision: uses audio and vibration cues.';
 
-MapNode _n(String id, String name, NodeType t, int floor, double x, double y,
-        [List<String>? aliases]) =>
-    MapNode(id: id, name: name, type: t, floor: floor, x: x, y: y, aliases: aliases);
+MapNode _n(
+  String id,
+  String name,
+  NodeType t,
+  int floor,
+  double x,
+  double y, [
+  List<String>? aliases,
+]) => MapNode(
+  id: id,
+  name: name,
+  type: t,
+  floor: floor,
+  x: x,
+  y: y,
+  aliases: aliases,
+);
 
 List<Beacon> _beaconsFor(List<MapNode> nodes) => [
-      for (final n in nodes)
-        Beacon(id: 'BCN-${n.id.toUpperCase()}', label: n.name, nodeId: n.id),
-    ];
+  for (final n in nodes)
+    Beacon(id: 'BCN-${n.id.toUpperCase()}', label: n.name, nodeId: n.id),
+];
 
 /// Science Hall: two floors. The stairwell is on the east side near the
 /// lobby and the elevator is on the far west side, so the accessible route
@@ -39,7 +53,11 @@ Building scienceHall() {
     _n('r103', 'Room 103', r, 1, 25, 8, ['physics lab']),
     _n('r104', 'Room 104', r, 1, 35, 8, ['lecture hall']),
     _n('r105', 'Room 105', r, 1, 35, 27, ['front office', 'office']),
-    _n('lobby', 'Lobby', r, 1, 45, 42, ['main entrance', 'entrance', 'front door']),
+    _n('lobby', 'Lobby', r, 1, 45, 42, [
+      'main entrance',
+      'entrance',
+      'front door',
+    ]),
     _n('cafe', 'Cafeteria', r, 1, 25, 42, ['cafe', 'food', 'lunch']),
     _n('lounge1', 'Study Lounge', r, 1, 5, 42, ['lounge', 'study area']),
     // Floor 2
@@ -59,17 +77,37 @@ Building scienceHall() {
   ];
 
   final edges = <MapEdge>[
-    MapEdge('a1', 'a2'), MapEdge('a2', 'a3'), MapEdge('a3', 'a4'), MapEdge('a4', 'a5'),
-    MapEdge('a1', 'c1'), MapEdge('c1', 'c3'), MapEdge('c3', 'c5'), MapEdge('c5', 'a5'),
-    MapEdge('e1', 'a1'), MapEdge('r101', 'a2'), MapEdge('r102', 'a2'),
-    MapEdge('r103', 'a3'), MapEdge('r104', 'a4'), MapEdge('r105', 'a4'),
-    MapEdge('s1', 'a5'), MapEdge('lounge1', 'c1'), MapEdge('cafe', 'c3'),
+    MapEdge('a1', 'a2'),
+    MapEdge('a2', 'a3'),
+    MapEdge('a3', 'a4'),
+    MapEdge('a4', 'a5'),
+    MapEdge('a1', 'c1'),
+    MapEdge('c1', 'c3'),
+    MapEdge('c3', 'c5'),
+    MapEdge('c5', 'a5'),
+    MapEdge('e1', 'a1'),
+    MapEdge('r101', 'a2'),
+    MapEdge('r102', 'a2'),
+    MapEdge('r103', 'a3'),
+    MapEdge('r104', 'a4'),
+    MapEdge('r105', 'a4'),
+    MapEdge('s1', 'a5'),
+    MapEdge('lounge1', 'c1'),
+    MapEdge('cafe', 'c3'),
     MapEdge('lobby', 'c5'),
     MapEdge('r103', 'r104', narrow: true),
-    MapEdge('b1', 'b2'), MapEdge('b2', 'b3'), MapEdge('b3', 'b4'), MapEdge('b4', 'b5'),
-    MapEdge('e2', 'b1'), MapEdge('r201', 'b2'), MapEdge('r202', 'b2'),
-    MapEdge('r203', 'b3'), MapEdge('conf2', 'b3'), MapEdge('r204', 'b4'),
-    MapEdge('r205', 'b4'), MapEdge('s2', 'b5'),
+    MapEdge('b1', 'b2'),
+    MapEdge('b2', 'b3'),
+    MapEdge('b3', 'b4'),
+    MapEdge('b4', 'b5'),
+    MapEdge('e2', 'b1'),
+    MapEdge('r201', 'b2'),
+    MapEdge('r202', 'b2'),
+    MapEdge('r203', 'b3'),
+    MapEdge('conf2', 'b3'),
+    MapEdge('r204', 'b4'),
+    MapEdge('r205', 'b4'),
+    MapEdge('s2', 'b5'),
     MapEdge('r203', 'r204', narrow: true),
     MapEdge('e1', 'e2', elevator: true, fixedLength: 4),
     MapEdge('s1', 's2', stairs: true, fixedLength: 6),
@@ -87,7 +125,11 @@ Building scienceHall() {
     ],
     hazards: [
       Hazard(id: 'hz1', description: 'Wet floor sign', nodeId: 'a3'),
-      Hazard(id: 'hz2', description: 'Ladder and construction materials', nodeId: 'b4'),
+      Hazard(
+        id: 'hz2',
+        description: 'Ladder and construction materials',
+        nodeId: 'b4',
+      ),
     ],
   );
 }
@@ -109,8 +151,12 @@ Building libraryAnnex() {
     name: 'Library Annex',
     nodes: nodes,
     edges: [
-      MapEdge('h1', 'h2'), MapEdge('h2', 'h3'), MapEdge('entr', 'h1'),
-      MapEdge('read', 'h2'), MapEdge('arch', 'h3'), MapEdge('media', 'h3'),
+      MapEdge('h1', 'h2'),
+      MapEdge('h2', 'h3'),
+      MapEdge('entr', 'h1'),
+      MapEdge('read', 'h2'),
+      MapEdge('arch', 'h3'),
+      MapEdge('media', 'h3'),
     ],
     beacons: _beaconsFor(nodes),
     hazards: [],
@@ -136,34 +182,37 @@ Building blankTemplate(String id, String name) {
 }
 
 List<UserAccount> seedUsers() => [
-      UserAccount(
-        username: 'dana',
-        password: '1234',
-        displayName: 'Dana Whitfield',
-        role: Role.user,
-        contacts: [
-          Contact(
-              id: 'c1',
-              name: 'Jordan Whitfield',
-              phone: '(555) 014-2290',
-              email: 'jordan.w@example.com',
-              primary: true),
-          Contact(
-              id: 'c2',
-              name: 'Marcus Lee',
-              phone: '(555) 018-7741',
-              email: 'm.lee@example.com'),
-          Contact(
-              id: 'c3',
-              name: 'Clinic Front Desk',
-              phone: '(555) 010-3300',
-              email: 'desk@example.com'),
-        ],
+  UserAccount(
+    username: 'dana',
+    password: '1234',
+    displayName: 'Dana Whitfield',
+    role: Role.user,
+    contacts: [
+      Contact(
+        id: 'c1',
+        name: 'Jordan Whitfield',
+        phone: '(555) 014-2290',
+        email: 'jordan.w@example.com',
+        primary: true,
       ),
-      UserAccount(
-        username: 'caretaker',
-        password: '1234',
-        displayName: 'Caretaker account',
-        role: Role.caretaker,
+      Contact(
+        id: 'c2',
+        name: 'Marcus Lee',
+        phone: '(555) 018-7741',
+        email: 'm.lee@example.com',
       ),
-    ];
+      Contact(
+        id: 'c3',
+        name: 'Clinic Front Desk',
+        phone: '(555) 010-3300',
+        email: 'desk@example.com',
+      ),
+    ],
+  ),
+  UserAccount(
+    username: 'caretaker',
+    password: '1234',
+    displayName: 'Caretaker account',
+    role: Role.caretaker,
+  ),
+];

@@ -58,7 +58,9 @@ class NavSession extends ChangeNotifier {
   String _startNodeId() {
     final detected = _location.detectedNodeId;
     if (detected != null && building.node(detected) != null) return detected;
-    return building.rooms.isNotEmpty ? building.rooms.first.id : building.nodes.first.id;
+    return building.rooms.isNotEmpty
+        ? building.rooms.first.id
+        : building.nodes.first.id;
   }
 
   // ------------------------------------------------------------ planning
@@ -76,17 +78,27 @@ class NavSession extends ChangeNotifier {
       return false;
     }
 
-    var plans = RoutingService.plan(building, from, nodeId,
-        preferAccessible: _app.settings.preferAccessible);
+    var plans = RoutingService.plan(
+      building,
+      from,
+      nodeId,
+      preferAccessible: _app.settings.preferAccessible,
+    );
     if (plans.isEmpty) {
       // Retry once without accessibility preference (Vision risk mitigation).
-      plans = RoutingService.plan(building, from, nodeId, preferAccessible: false);
+      plans = RoutingService.plan(
+        building,
+        from,
+        nodeId,
+        preferAccessible: false,
+      );
     }
     if (plans.isEmpty) {
       state = NavState.idle;
       options = [];
       destinationId = null;
-      notice = 'No route could be generated to ${dest.name}. '
+      notice =
+          'No route could be generated to ${dest.name}. '
           'The area may be closed.';
       _feedback.cue(CueType.hazard);
       _feedback.say(notice!);
@@ -104,10 +116,12 @@ class NavSession extends ChangeNotifier {
       notice = 'No step-free route is available. This route uses stairs or a narrow passage.';
     }
     final r = route!;
-    _feedback.say('${plans.length} route${plans.length == 1 ? '' : 's'} found to '
-        '${dest.name}. ${r.kind.label}, ${r.length.round()} meters'
-        '${r.hazards.isEmpty ? '' : ', ${r.hazards.length} hazard${r.hazards.length == 1 ? '' : 's'}'}.'
-        '${notice == null ? '' : ' $notice'}');
+    _feedback.say(
+      '${plans.length} route${plans.length == 1 ? '' : 's'} found to '
+      '${dest.name}. ${r.kind.label}, ${r.length.round()} meters'
+      '${r.hazards.isEmpty ? '' : ', ${r.hazards.length} hazard${r.hazards.length == 1 ? '' : 's'}'}.'
+      '${notice == null ? '' : ' $notice'}',
+    );
     notifyListeners();
     return true;
   }
@@ -144,11 +158,16 @@ class NavSession extends ChangeNotifier {
     // FR3 part 1: announce every hazard on the route before starting.
     if (r.hazards.isNotEmpty) {
       final list = r.hazards
-          .map((h) => '${h.description} near ${building.node(h.nodeId)?.name ?? 'the route'}')
+          .map(
+            (h) =>
+                '${h.description} near ${building.node(h.nodeId)?.name ?? 'the route'}',
+          )
           .join('; ');
       _feedback.cue(CueType.hazard);
-      _feedback.say('Caution. This route has ${r.hazards.length} known '
-          'hazard${r.hazards.length == 1 ? '' : 's'}: $list.');
+      _feedback.say(
+        'Caution. This route has ${r.hazards.length} known '
+        'hazard${r.hazards.length == 1 ? '' : 's'}: $list.',
+      );
     }
     _onProgress();
     notifyListeners();
@@ -219,7 +238,11 @@ class NavSession extends ChangeNotifier {
         if (building.edgeBetween(a.id, b.id)!.vertical) {
           return (x: a.x, y: a.y, floor: a.floor);
         }
-        return (x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, floor: a.floor);
+        return (
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          floor: a.floor,
+        );
       }
     }
     final last = building.node(ids.last)!;
@@ -235,15 +258,21 @@ class NavSession extends ChangeNotifier {
 
     // FR3 part 2: proximity warning within ~3 m of a hazard ahead.
     for (var i = 0; i < r.nodeIds.length; i++) {
-      final hz = building.hazardsAt(r.nodeIds[i]).where((h) => !h.closure).toList();
+      final hz = building
+          .hazardsAt(r.nodeIds[i])
+          .where((h) => !h.closure)
+          .toList();
       if (hz.isEmpty || _warnedHazardNodes.contains(i)) continue;
       final ahead = r.cumulative[i] - progress;
       if (ahead >= -0.5 && ahead <= proximityMeters) {
         _warnedHazardNodes.add(i);
         final desc = hz.map((h) => h.description).join(' and ');
-        proximityWarning = '$desc ${ahead <= 0.5 ? 'here' : '${ahead.round()} m ahead'}';
+        proximityWarning =
+            '$desc ${ahead <= 0.5 ? 'here' : '${ahead.round()} m ahead'}';
         _feedback.cue(CueType.hazard);
-        _feedback.say('Caution: $desc, ${ahead <= 0.5 ? 'right here' : '${ahead.round()} meters ahead'}.');
+        _feedback.say(
+          'Caution: $desc, ${ahead <= 0.5 ? 'right here' : '${ahead.round()} meters ahead'}.',
+        );
       }
     }
     // Clear the banner once past the hazard.
@@ -259,8 +288,10 @@ class NavSession extends ChangeNotifier {
     }
     if (reached > _reached) {
       _reached = reached;
-      final step = r.steps.firstWhere((s) => s.nodeIndex == reached,
-          orElse: () => r.steps.last);
+      final step = r.steps.firstWhere(
+        (s) => s.nodeIndex == reached,
+        orElse: () => r.steps.last,
+      );
       currentInstruction = step.text;
       currentCue = step.cue;
       _feedback.instruct(step.text, step.cue);
@@ -293,7 +324,9 @@ class NavSession extends ChangeNotifier {
     if (!_nearAnnounced && idx >= 0 && idx < last && last - idx <= 2) {
       _nearAnnounced = true;
       if (announce) {
-        _feedback.say('You are within two rooms of ${destination?.name ?? 'your destination'}.');
+        _feedback.say(
+          'You are within two rooms of ${destination?.name ?? 'your destination'}.',
+        );
       }
     }
   }

@@ -29,9 +29,13 @@ Future<bool> _openDialer(String number) async {
 }
 
 class EmergencyService extends ChangeNotifier {
-  EmergencyService(this._app, this._feedback, this._location, this._nav,
-      {Dialer? dialer})
-      : _dialer = dialer ?? _openDialer;
+  EmergencyService(
+    this._app,
+    this._feedback,
+    this._location,
+    this._nav, {
+    Dialer? dialer,
+  }) : _dialer = dialer ?? _openDialer;
 
   final AppState _app;
   final FeedbackService _feedback;
@@ -57,8 +61,10 @@ class EmergencyService extends ChangeNotifier {
     remaining = countdownSeconds;
     dialerOpened = false;
     _feedback.cue(CueType.alert);
-    _feedback.sayNow('Fall detected. Emergency services and your primary contact '
-        'will be contacted in $countdownSeconds seconds. Tap cancel if you are okay.');
+    _feedback.sayNow(
+      'Fall detected. Emergency services and your primary contact '
+      'will be contacted in $countdownSeconds seconds. Tap cancel if you are okay.',
+    );
     onTriggered?.call();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
@@ -113,7 +119,8 @@ class EmergencyService extends ChangeNotifier {
     final time =
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     final med = _app.medInfoOf(user);
-    final message = 'THEIA FALL ALERT: ${user.displayName} may have fallen at '
+    final message =
+        'THEIA FALL ALERT: ${user.displayName} may have fallen at '
         '$where at $time and did not respond.'
         '${med.isEmpty ? '' : ' Medical info: $med'}';
     const secure = ' [sent over TLS 1.3 — simulated]';
@@ -123,25 +130,30 @@ class EmergencyService extends ChangeNotifier {
       ..sort((a, c) => (c.primary ? 1 : 0) - (a.primary ? 1 : 0));
     final entries = <AlertLogEntry>[
       AlertLogEntry(
-          time: now,
-          recipient: 'Emergency services (test line $number)',
-          channel: 'Phone call',
-          message: message + secure),
+        time: now,
+        recipient: 'Emergency services (test line $number)',
+        channel: 'Phone call',
+        message: message + secure,
+      ),
       for (final c in contacts)
         AlertLogEntry(
-            time: now,
-            recipient: '${c.name}${c.primary ? ' (primary)' : ''} ${c.phone}',
-            channel: 'SMS',
-            message: message + secure),
-      AlertLogEntry(
           time: now,
-          recipient: '${b.name} building admin',
-          channel: 'Push notification',
-          message: message + secure),
+          recipient: '${c.name}${c.primary ? ' (primary)' : ''} ${c.phone}',
+          channel: 'SMS',
+          message: message + secure,
+        ),
+      AlertLogEntry(
+        time: now,
+        recipient: '${b.name} building admin',
+        channel: 'Push notification',
+        message: message + secure,
+      ),
     ];
     lastDispatch = entries;
     _app.addAlerts(entries);
-    _feedback.sayNow('Contacting emergency services and your contacts now. Help is on the way.');
+    _feedback.sayNow(
+      'Contacting emergency services and your contacts now. Help is on the way.',
+    );
     notifyListeners();
 
     dialerOpened = await _dialer(number);

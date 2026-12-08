@@ -42,9 +42,14 @@ class _MedInfoScreenState extends State<MedInfoScreen> {
           'Do not enter information you are not comfortable storing in a prototype.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true), child: const Text('I understand')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('I understand'),
+          ),
         ],
       ),
     );
@@ -97,7 +102,8 @@ class _MedInfoScreenState extends State<MedInfoScreen> {
                       minLines: 6,
                       maxLines: 12,
                       decoration: const InputDecoration(
-                          hintText: 'Conditions, medications, allergies, notes for responders'),
+                        hintText: 'Conditions, medications, allergies, notes for responders',
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -110,7 +116,10 @@ class _MedInfoScreenState extends State<MedInfoScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: FilledButton(onPressed: _save, child: const Text('Save')),
+                          child: FilledButton(
+                            onPressed: _save,
+                            child: const Text('Save'),
+                          ),
                         ),
                       ],
                     ),
@@ -128,15 +137,19 @@ class _MedInfoScreenState extends State<MedInfoScreen> {
         ),
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text('This record can be edited but not deleted.',
-              style: TextStyle(color: TheiaColors.muted, fontSize: 12)),
+          child: Text(
+            'This record can be edited but not deleted.',
+            style: TextStyle(color: TheiaColors.muted, fontSize: 12),
+          ),
         ),
         const SizedBox(height: 20),
         const Divider(indent: 16, endIndent: 16),
         ListTile(
           leading: const Icon(Icons.lock_outline),
           title: const Text('Encrypted on this device (AES-256)'),
-          subtitle: const Text('Shared only with responders and your contacts during a fall alert.'),
+          subtitle: const Text(
+            'Shared only with responders and your contacts during a fall alert.',
+          ),
         ),
         SwitchListTile(
           title: const Text('Show stored value'),
@@ -150,7 +163,10 @@ class _MedInfoScreenState extends State<MedInfoScreen> {
             child: SelectableText(
               app.medInfoCipherOf(user),
               style: const TextStyle(
-                  fontFamily: 'monospace', fontSize: 11, color: TheiaColors.muted),
+                fontFamily: 'monospace',
+                fontSize: 11,
+                color: TheiaColors.muted,
+              ),
             ),
           ),
       ],

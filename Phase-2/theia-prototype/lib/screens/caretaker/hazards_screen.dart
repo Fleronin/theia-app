@@ -56,32 +56,43 @@ class _HazardTile extends StatelessWidget {
     final color = !hazard.active
         ? TheiaColors.muted
         : hazard.closure
-            ? TheiaColors.closure
-            : TheiaColors.hazard;
+        ? TheiaColors.closure
+        : TheiaColors.hazard;
     return Column(
       children: [
         ListTile(
-          leading: Icon(hazard.closure ? Icons.block : Icons.warning_amber_rounded, color: color),
-          title: Text(hazard.description,
-              style: TextStyle(
-                  decoration: hazard.active ? null : TextDecoration.lineThrough)),
+          leading: Icon(
+            hazard.closure ? Icons.block : Icons.warning_amber_rounded,
+            color: color,
+          ),
+          title: Text(
+            hazard.description,
+            style: TextStyle(
+              decoration: hazard.active ? null : TextDecoration.lineThrough,
+            ),
+          ),
           subtitle: Text(
-              'Near ${n?.name ?? 'unknown'} · floor ${n?.floor ?? '?'}'
-              '${hazard.active ? '' : ' · inactive'}',
-              style: const TextStyle(fontSize: 12, color: TheiaColors.muted)),
+            'Near ${n?.name ?? 'unknown'} · floor ${n?.floor ?? '?'}'
+            '${hazard.active ? '' : ' · inactive'}',
+            style: const TextStyle(fontSize: 12, color: TheiaColors.muted),
+          ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Switch(
                 value: hazard.active,
-                onChanged: (v) => app.updateHazard(building.id, hazard.id, active: v),
+                onChanged: (v) =>
+                    app.updateHazard(building.id, hazard.id, active: v),
               ),
               IconButton(
                 tooltip: 'Delete ${hazard.description}',
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async {
                   if (await confirmDialog(
-                      context, 'Delete', 'Remove "${hazard.description}"?')) {
+                    context,
+                    'Delete',
+                    'Remove "${hazard.description}"?',
+                  )) {
                     app.removeHazard(building.id, hazard.id);
                   }
                 },
@@ -100,7 +111,11 @@ class _HazardTile extends StatelessWidget {
   }
 }
 
-Future<void> editHazard(BuildContext context, Building b, Hazard? existing) async {
+Future<void> editHazard(
+  BuildContext context,
+  Building b,
+  Hazard? existing,
+) async {
   final app = context.read<AppState>();
   final desc = TextEditingController(text: existing?.description ?? '');
   var nodeId = existing?.nodeId;
@@ -120,8 +135,15 @@ Future<void> editHazard(BuildContext context, Building b, Hazard? existing) asyn
               SegmentedButton<bool>(
                 segments: const [
                   ButtonSegment(
-                      value: false, icon: Icon(Icons.warning_amber_rounded), label: Text('Hazard')),
-                  ButtonSegment(value: true, icon: Icon(Icons.block), label: Text('Closure')),
+                    value: false,
+                    icon: Icon(Icons.warning_amber_rounded),
+                    label: Text('Hazard'),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    icon: Icon(Icons.block),
+                    label: Text('Closure'),
+                  ),
                 ],
                 selected: {closure},
                 onSelectionChanged: (s) => setState(() => closure = s.first),
@@ -139,34 +161,51 @@ Future<void> editHazard(BuildContext context, Building b, Hazard? existing) asyn
                 autofocus: existing == null,
                 decoration: InputDecoration(
                   labelText: 'Description',
-                  hintText: closure ? 'e.g. Hallway closed for construction' : 'e.g. Wet floor',
+                  hintText: closure
+                      ? 'e.g. Hallway closed for construction'
+                      : 'e.g. Wet floor',
                 ),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () async {
-                  final id = await pickNode(ctx, b, 'Location', initial: nodeId);
+                  final id = await pickNode(
+                    ctx,
+                    b,
+                    'Location',
+                    initial: nodeId,
+                  );
                   if (id != null) setState(() => nodeId = id);
                 },
                 icon: const Icon(Icons.place_outlined),
-                label: Text(nodeId == null
-                    ? 'Choose location'
-                    : '${b.node(nodeId!)?.name} (floor ${b.node(nodeId!)?.floor})'),
+                label: Text(
+                  nodeId == null
+                      ? 'Choose location'
+                      : '${b.node(nodeId!)?.name} (floor ${b.node(nodeId!)?.floor})',
+                ),
               ),
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(error!, style: const TextStyle(color: TheiaColors.closure)),
+                  child: Text(
+                    error!,
+                    style: const TextStyle(color: TheiaColors.closure),
+                  ),
                 ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () {
               if (desc.text.trim().isEmpty || nodeId == null) {
-                setState(() => error = 'Enter a description and choose a location.');
+                setState(
+                  () => error = 'Enter a description and choose a location.',
+                );
                 return;
               }
               Navigator.pop(ctx, true);
@@ -181,7 +220,12 @@ Future<void> editHazard(BuildContext context, Building b, Hazard? existing) asyn
   if (existing == null) {
     app.addHazard(b.id, desc.text.trim(), nodeId!, closure: closure);
   } else {
-    app.updateHazard(b.id, existing.id,
-        description: desc.text.trim(), nodeId: nodeId, closure: closure);
+    app.updateHazard(
+      b.id,
+      existing.id,
+      description: desc.text.trim(),
+      nodeId: nodeId,
+      closure: closure,
+    );
   }
 }

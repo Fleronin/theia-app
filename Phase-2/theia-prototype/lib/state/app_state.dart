@@ -59,21 +59,31 @@ class AppState extends ChangeNotifier {
   }
 
   Map<String, dynamic> _toJson() => {
-        'buildings': buildings.map((b) => b.toJson()).toList(),
-        'buildingHistory': buildingHistory,
-        'users': users.map((u) => u.toJson()).toList(),
-        'pending': pending.map((p) => p.toJson()).toList(),
-        'alertLog': alertLog.map((a) => a.toJson()).toList(),
-      };
+    'buildings': buildings.map((b) => b.toJson()).toList(),
+    'buildingHistory': buildingHistory,
+    'users': users.map((u) => u.toJson()).toList(),
+    'pending': pending.map((p) => p.toJson()).toList(),
+    'alertLog': alertLog.map((a) => a.toJson()).toList(),
+  };
 
   void _fromJson(Map<String, dynamic> j) {
     try {
-      buildings = (j['buildings'] as List).map((e) => Building.fromJson(e)).toList();
-      buildingHistory = (j['buildingHistory'] as Map? ?? {}).map((k, v) =>
-          MapEntry(k as String, (v as List).map((e) => Map<String, dynamic>.from(e)).toList()));
+      buildings = (j['buildings'] as List)
+          .map((e) => Building.fromJson(e))
+          .toList();
+      buildingHistory = (j['buildingHistory'] as Map? ?? {}).map(
+        (k, v) => MapEntry(
+          k as String,
+          (v as List).map((e) => Map<String, dynamic>.from(e)).toList(),
+        ),
+      );
       users = (j['users'] as List).map((e) => UserAccount.fromJson(e)).toList();
-      pending = (j['pending'] as List).map((e) => PendingChange.fromJson(e)).toList();
-      alertLog = (j['alertLog'] as List).map((e) => AlertLogEntry.fromJson(e)).toList();
+      pending = (j['pending'] as List)
+          .map((e) => PendingChange.fromJson(e))
+          .toList();
+      alertLog = (j['alertLog'] as List)
+          .map((e) => AlertLogEntry.fromJson(e))
+          .toList();
     } catch (e) {
       debugPrint('Stored data unreadable, reseeding: $e');
       _seed();
@@ -177,9 +187,11 @@ class AppState extends ChangeNotifier {
   Building addBuilding(String name, {String? copyFrom}) {
     final id = newId('bld-');
     final source = copyFrom == null ? null : buildingById(copyFrom);
-    final b = source == null ? blankTemplate(id, name) : (source.copy()
-      ..id = id
-      ..name = name);
+    final b = source == null
+        ? blankTemplate(id, name)
+        : (source.copy()
+            ..id = id
+            ..name = name);
     buildings.add(b);
     _changed();
     return b;
@@ -216,19 +228,28 @@ class AppState extends ChangeNotifier {
   // ------------------------------------------------------------------ rooms
 
   /// Adds a room next to [hallId] and connects it. Returns the new node.
-  MapNode addRoom(String buildingId, String name, String hallId,
-      {List<String> aliases = const []}) {
+  MapNode addRoom(
+    String buildingId,
+    String name,
+    String hallId, {
+    List<String> aliases = const [],
+  }) {
     final b = buildingById(buildingId)!;
     _snapshot(b);
     final hall = b.node(hallId)!;
     // Try spots above and below the hallway, nudging sideways if occupied.
-    bool free(double x, double y) => !b.nodes.any((n) =>
-        n.floor == hall.floor && (n.x - x).abs() < 6 && (n.y - y).abs() < 5);
+    bool free(double x, double y) => !b.nodes.any(
+      (n) =>
+          n.floor == hall.floor && (n.x - x).abs() < 6 && (n.y - y).abs() < 5,
+    );
     var x = hall.x, y = hall.y - 11;
     final options = [
-      [hall.x, hall.y - 11], [hall.x, hall.y + 11],
-      [hall.x + 6, hall.y - 11], [hall.x + 6, hall.y + 11],
-      [hall.x - 6, hall.y - 11], [hall.x - 6, hall.y + 11],
+      [hall.x, hall.y - 11],
+      [hall.x, hall.y + 11],
+      [hall.x + 6, hall.y - 11],
+      [hall.x + 6, hall.y + 11],
+      [hall.x - 6, hall.y - 11],
+      [hall.x - 6, hall.y + 11],
     ];
     for (final o in options) {
       if (free(o[0], o[1])) {
@@ -249,14 +270,25 @@ class AppState extends ChangeNotifier {
     b.nodes.add(node);
     b.edges.add(MapEdge(node.id, hallId));
     // New rooms get a virtual beacon so they are locatable right away.
-    b.beacons.add(Beacon(
-        id: 'VBN-${node.id.toUpperCase()}', label: name, nodeId: node.id, virtual: true));
+    b.beacons.add(
+      Beacon(
+        id: 'VBN-${node.id.toUpperCase()}',
+        label: name,
+        nodeId: node.id,
+        virtual: true,
+      ),
+    );
     _changed();
     return node;
   }
 
-  void updateRoom(String buildingId, String nodeId,
-      {String? name, List<String>? aliases, String? hallId}) {
+  void updateRoom(
+    String buildingId,
+    String nodeId, {
+    String? name,
+    List<String>? aliases,
+    String? hallId,
+  }) {
     final b = buildingById(buildingId)!;
     final n = b.node(nodeId);
     if (n == null) return;
@@ -266,8 +298,11 @@ class AppState extends ChangeNotifier {
     if (hallId != null) {
       final hall = b.node(hallId);
       if (hall != null) {
-        b.edges.removeWhere((e) =>
-            e.connects(nodeId) && b.node(e.other(nodeId))?.type == NodeType.hall);
+        b.edges.removeWhere(
+          (e) =>
+              e.connects(nodeId) &&
+              b.node(e.other(nodeId))?.type == NodeType.hall,
+        );
         b.edges.add(MapEdge(nodeId, hallId));
         n.floor = hall.floor;
       }
@@ -294,7 +329,9 @@ class AppState extends ChangeNotifier {
     _snapshot(b);
     final beacon = b.beacons.firstWhere((x) => x.id == beaconId);
     beacon.nodeId = nodeId;
-    beacon.label = nodeId == null ? 'Unregistered beacon' : b.node(nodeId)!.name;
+    beacon.label = nodeId == null
+        ? 'Unregistered beacon'
+        : b.node(nodeId)!.name;
     _changed();
   }
 
@@ -316,24 +353,46 @@ class AppState extends ChangeNotifier {
     final b = buildingById(buildingId)!;
     _snapshot(b);
     final n = b.node(nodeId)!;
-    b.beacons.add(Beacon(
-        id: newId('VBN-').toUpperCase(), label: n.name, nodeId: nodeId, virtual: true));
+    b.beacons.add(
+      Beacon(
+        id: newId('VBN-').toUpperCase(),
+        label: n.name,
+        nodeId: nodeId,
+        virtual: true,
+      ),
+    );
     _changed();
   }
 
   // ---------------------------------------------------------------- hazards
 
-  void addHazard(String buildingId, String description, String nodeId,
-      {bool closure = false}) {
+  void addHazard(
+    String buildingId,
+    String description,
+    String nodeId, {
+    bool closure = false,
+  }) {
     final b = buildingById(buildingId)!;
     _snapshot(b);
-    b.hazards.add(Hazard(
-        id: newId('hz-'), description: description, nodeId: nodeId, closure: closure));
+    b.hazards.add(
+      Hazard(
+        id: newId('hz-'),
+        description: description,
+        nodeId: nodeId,
+        closure: closure,
+      ),
+    );
     _changed();
   }
 
-  void updateHazard(String buildingId, String hazardId,
-      {String? description, String? nodeId, bool? closure, bool? active}) {
+  void updateHazard(
+    String buildingId,
+    String hazardId, {
+    String? description,
+    String? nodeId,
+    bool? closure,
+    bool? active,
+  }) {
     final b = buildingById(buildingId)!;
     final h = b.hazards.firstWhere((x) => x.id == hazardId);
     _snapshot(b);
@@ -407,15 +466,21 @@ class AppState extends ChangeNotifier {
 
   // ----------------------------------------- caregiver changes (FR5 / FRI5)
 
-  void proposeChange(ChangeKind kind, String description, Map<String, dynamic> payload) {
-    pending.add(PendingChange(
-      id: newId('chg-'),
-      forUser: primaryUser.username,
-      fromUser: current?.displayName ?? 'Caretaker',
-      kind: kind,
-      description: description,
-      payload: payload,
-    ));
+  void proposeChange(
+    ChangeKind kind,
+    String description,
+    Map<String, dynamic> payload,
+  ) {
+    pending.add(
+      PendingChange(
+        id: newId('chg-'),
+        forUser: primaryUser.username,
+        fromUser: current?.displayName ?? 'Caretaker',
+        kind: kind,
+        description: description,
+        payload: payload,
+      ),
+    );
     _changed();
   }
 
@@ -443,7 +508,9 @@ class AppState extends ChangeNotifier {
     switch (p.kind) {
       case ChangeKind.addContact:
       case ChangeKind.editContact:
-        final c = Contact.fromJson(Map<String, dynamic>.from(p.payload['contact']));
+        final c = Contact.fromJson(
+          Map<String, dynamic>.from(p.payload['contact']),
+        );
         if (c.primary) {
           for (final x in u.contacts) {
             x.primary = false;
