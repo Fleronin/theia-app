@@ -74,6 +74,18 @@ void main() {
       expect(around, isNot(contains('a3')));
     });
 
+    test('closures the route detours around are reported', () {
+      final b = scienceHall();
+      expect(RoutingService.closuresAvoided(b, 'lounge1', 'r104'), isEmpty);
+      b.hazards.add(
+        Hazard(id: 'z', description: 'Construction', nodeId: 'a3', closure: true),
+      );
+      final avoided = RoutingService.closuresAvoided(b, 'lounge1', 'r104');
+      expect(avoided.map((h) => h.id), ['z']);
+      // A closure off the route is not mentioned.
+      expect(RoutingService.closuresAvoided(b, 'lobby', 'cafe'), isEmpty);
+    });
+
     test('cross-floor route announces the floor change', () {
       final b = scienceHall();
       final r = RoutingService.plan(b, 'lobby', 'r204').first;

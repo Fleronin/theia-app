@@ -29,6 +29,7 @@ class NavSession extends ChangeNotifier {
   List<PlannedRoute> options = [];
   int selected = 0;
   String? notice; // e.g. "No accessible route found"
+  List<Hazard> avoidedClosures = []; // closures the route detours around
 
   double progress = 0; // meters travelled along the route
   int _reached = -1; // last node index reached
@@ -72,6 +73,7 @@ class NavSession extends ChangeNotifier {
     if (dest == null) return false;
     final from = _startNodeId();
     notice = null;
+    avoidedClosures = [];
 
     if (from == nodeId) {
       _feedback.say('You are already at ${dest.name}.');
@@ -115,6 +117,11 @@ class NavSession extends ChangeNotifier {
         !plans.any((p) => p.kind == RouteKind.accessible)) {
       notice = 'No step-free route is available. This route uses stairs or a narrow passage.';
     }
+    avoidedClosures = RoutingService.closuresAvoided(building, from, nodeId);
+    if (avoidedClosures.isNotEmpty) {
+      final closed = _closureText();
+      notice = notice == null ? closed : '$closed $notice';
+    }
     final r = route!;
     _feedback.say(
       '${plans.length} route${plans.length == 1 ? '' : 's'} found to '
@@ -124,6 +131,16 @@ class NavSession extends ChangeNotifier {
     );
     notifyListeners();
     return true;
+  }
+
+  String _closureText() {
+    final list = avoidedClosures
+        .map(
+          (h) =>
+              '${h.description} at ${building.node(h.nodeId)?.name ?? 'the usual route'}',
+        )
+        .join('; ');
+    return 'Taking an alternate route due to closure: $list.';
   }
 
   void selectRoute(int i) {
@@ -154,6 +171,12 @@ class NavSession extends ChangeNotifier {
     final start = building.node(r.nodeIds.first)!;
     _lastFloor = start.floor;
     _location.setTruePosition(start.x, start.y, start.floor);
+
+    // Remind the user why the route detours (closure updates).
+    if (avoidedClosures.isNotEmpty) {
+      _feedback.cue(CueType.hazard);
+      _feedback.say(_closureText());
+    }
 
     // FR3 part 1: announce every hazard on the route before starting.
     if (r.hazards.isNotEmpty) {
@@ -221,6 +244,7 @@ class NavSession extends ChangeNotifier {
     options = [];
     destinationId = null;
     notice = null;
+    avoidedClosures = [];
     _resetProgress();
     _feedback.stopSpeech();
     notifyListeners();

@@ -62,15 +62,17 @@ class RoutingService {
     bool avoidStairs = false,
     bool avoidNarrow = false,
     Set<String> bannedEdges = const {},
+    bool ignoreClosures = false,
   }) {
     if (b.node(from) == null || b.node(to) == null) return null;
-    final blocked =
-        b.hazards
-            .where((h) => h.active && h.closure)
-            .map((h) => h.nodeId)
-            .toSet()
-          ..remove(from)
-          ..remove(to);
+    final blocked = ignoreClosures
+        ? <String>{}
+        : (b.hazards
+                .where((h) => h.active && h.closure)
+                .map((h) => h.nodeId)
+                .toSet()
+            ..remove(from)
+            ..remove(to));
     final penalised = b.hazards
         .where((h) => h.active && !h.closure)
         .map((h) => h.nodeId)
@@ -180,6 +182,28 @@ class RoutingService {
       }
     }
     return results;
+  }
+
+  /// Active closures the route would have gone through if they were open,
+  /// so the user can be told why the route takes a detour.
+  static List<Hazard> closuresAvoided(Building b, String from, String to) {
+    final closures = b.hazards.where((h) => h.active && h.closure).toList();
+    if (closures.isEmpty) return const [];
+    final open = {
+      ...?shortestPath(b, from, to, ignoreClosures: true),
+      ...?shortestPath(
+        b,
+        from,
+        to,
+        avoidStairs: true,
+        avoidNarrow: true,
+        ignoreClosures: true,
+      ),
+    };
+    return closures
+        .where((h) => h.nodeId != from && h.nodeId != to)
+        .where((h) => open.contains(h.nodeId))
+        .toList();
   }
 
   static double _len(Building b, List<String> p) {
